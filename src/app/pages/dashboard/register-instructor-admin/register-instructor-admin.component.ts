@@ -95,7 +95,7 @@ export class RegisterInstructorAdminComponent implements OnInit {
           const instructorData: RegisterInstructorDto = {
             userId: createdUserId,
             stageId: undefined,
-            meetingLink: instructorLink
+            meetingLinkId: instructorLink?.id,
           };
 
           this.instructorsService.registerInstructor(instructorData).subscribe({

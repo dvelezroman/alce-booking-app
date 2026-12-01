@@ -20,8 +20,10 @@ import {
   getStudentMeetingAccessEndUtcMs,
   getStudentMeetingStartUtcMs,
   markStudentMeetingLinkOpened,
+  pickActiveStudentMeeting,
   STUDENT_CLASS_ACCESS_BEFORE_MS,
 } from '../../../../utils/student-meeting-access.util';
+import { formatMeetingUrlForOpen } from '../../../../utils/meeting-url.util';
 
 
 @Component({
@@ -99,12 +101,7 @@ export class StudentProgressCardComponent {
   ========================= */
 
   get activeMeeting(): MeetingDTO | null {
-    return (
-      this.meetings.find(
-        (meeting) =>
-          canStudentEnterMeeting(meeting)
-      ) ?? null
-    );
+    return pickActiveStudentMeeting(this.meetings);
   }
 
 
@@ -450,45 +447,14 @@ export class StudentProgressCardComponent {
   private hasValidLink(
     meeting: MeetingDTO
   ): boolean {
-    const link =
-      meeting.link?.trim();
-
-    if (!link) {
-      return false;
-    }
-
-    const formattedLink =
-      link.startsWith('http')
-        ? link
-        : `https://${link}`;
-
-    try {
-      new URL(formattedLink);
-      return true;
-    } catch (_) {
-      return false;
-    }
+    return !!formatMeetingUrlForOpen(meeting.link);
   }
 
 
   private getFormattedLink(
     link: string | undefined
   ): string {
-    if (!link) {
-      return '';
-    }
-
-    const formattedLink =
-      link.startsWith('http')
-        ? link
-        : `https://${link}`;
-
-    try {
-      new URL(formattedLink);
-      return formattedLink;
-    } catch (_) {
-      return '';
-    }
+    return formatMeetingUrlForOpen(link);
   }
 
 

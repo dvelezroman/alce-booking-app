@@ -613,10 +613,14 @@ export class MeetingBookingComponent implements OnInit, AfterViewInit {
   }
 
   getFormattedLink(link: string | undefined): string {
-    if (!link || !this.isValidUrl(link)) {
+    const trimmed = link?.trim();
+    if (!trimmed) {
       return '';
     }
-    return link.startsWith('http') ? link : `https://${link}`;
+    const formatted = trimmed.startsWith('http')
+      ? trimmed
+      : `https://${trimmed}`;
+    return this.isValidUrl(formatted) ? formatted : '';
   }
 
   isValidUrl(link: string): boolean {

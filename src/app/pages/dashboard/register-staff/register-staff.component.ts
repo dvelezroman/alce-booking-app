@@ -307,7 +307,7 @@ export class RegisterStaffComponent implements OnInit {
             const instructorData: RegisterInstructorDto = {
               userId: createdUserId,
               stageId: undefined,
-              meetingLink: instructorLink,
+              meetingLinkId: instructorLink?.id,
             };
 
             this.instructorsService

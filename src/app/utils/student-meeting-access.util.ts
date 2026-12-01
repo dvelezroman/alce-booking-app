@@ -117,6 +117,35 @@ export function canStudentEnterMeeting(
   return nowMs >= availableFrom && nowMs <= accessEnd;
 }
 
+/** Reuniones ONLINE con enlace válido en ventana de ingreso (preferir la más reciente por hora). */
+export function pickActiveStudentMeeting(
+  meetings: MeetingDTO[],
+  nowMs: number = Date.now(),
+): MeetingDTO | null {
+  const candidates = meetings.filter((meeting) => {
+    const mode = meeting.mode?.toString().toUpperCase();
+    if (mode !== 'ONLINE') {
+      return false;
+    }
+    if (!meeting.link?.trim()) {
+      return false;
+    }
+    return canStudentEnterMeeting(meeting, nowMs);
+  });
+
+  if (!candidates.length) {
+    return null;
+  }
+
+  candidates.sort((a, b) => {
+    const startA = getStudentMeetingStartUtcMs(a) ?? 0;
+    const startB = getStudentMeetingStartUtcMs(b) ?? 0;
+    return startB - startA;
+  });
+
+  return candidates[0];
+}
+
 /** Estado del enlace en modales y vistas de agendamiento (estudiante). */
 export function getStudentMeetingLinkStatus(
   meeting: MeetingDTO,

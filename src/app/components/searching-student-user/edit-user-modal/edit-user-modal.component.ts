@@ -175,7 +175,13 @@ export class EditUserModalComponent {
     const updated = { ...this.form.getRawValue() };
     updated.status = updated.status ? UserStatus.ACTIVE : UserStatus.INACTIVE;
 
-    if (!updated.linkId) delete updated.linkId;
+    if (this.user?.role === UserRole.INSTRUCTOR) {
+      if (updated.linkId === '' || updated.linkId == null) {
+        (updated as { linkId?: number | null }).linkId = null;
+      }
+    } else {
+      delete updated.linkId;
+    }
 
     const currentStage =
       updated.stageId === '' || updated.stageId == null

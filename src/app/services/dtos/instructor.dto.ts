@@ -13,6 +13,7 @@ export interface RegisterInstructorDto {
   id?: number;
   stageId?: number;
   userId: number | null | undefined;
+  meetingLinkId?: number;
   meetingLink?: MeetingLinkDto;
 }
 

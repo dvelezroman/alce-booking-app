@@ -318,12 +318,35 @@
                     <input id="edit-end-date" type="date" formControlName="endClassDate" />
                   </div>
 
+                </div>
+
+              </section>
+
+            }
+
+            @if (user.role === UserRole.INSTRUCTOR) {
+
+              <section class="edit-user-modal__section">
+
+                <div class="edit-user-modal__section-heading edit-user-modal__section-heading--academic">
+                  <span class="edit-user-modal__section-icon">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+                      <path d="M10 13a5 5 0 0 1 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                      <path d="M14 11a5 5 0 0 1-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                    </svg>
+                  </span>
+
+                  <h3>Enlace de clase online</h3>
+                </div>
+
+                <div class="edit-user-modal__grid edit-user-modal__grid--3">
+
                   <div class="edit-user-modal__field">
-                    <label for="edit-link">Enlace de reunión</label>
+                    <label for="edit-instructor-link">Enlace de reunión</label>
 
                     <div class="edit-user-modal__select-wrapper">
-                      <select id="edit-link" formControlName="linkId">
-                        <option value="">Seleccionar enlace</option>
+                      <select id="edit-instructor-link" formControlName="linkId">
+                        <option value="">Sin enlace</option>
 
                         @for (link of links; track link.id) {
                           <option [value]="link.id">

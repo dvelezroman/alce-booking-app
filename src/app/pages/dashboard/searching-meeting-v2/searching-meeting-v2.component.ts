@@ -366,21 +366,17 @@ export class SearchingMeetingV2Component implements OnInit {
     if (
       this.selectedMeetingIds.length
     ) {
-      const updateLinkParams:
-        UpdateMeetingLinkDto = {
-          link,
-
-          instructorId:
-            +this.selectedInstructor.id,
-
-          meetingIds:
-            this.selectedMeetingIds,
-
-          password:
-            this.selectedInstructor
-              .meetingLink
-              ?.password,
-        };
+      const updateLinkParams: UpdateMeetingLinkDto = {
+        link,
+        instructorId: +this.selectedInstructor.id,
+        meetingIds: this.selectedMeetingIds,
+        ...(this.selectedInstructor.meetingLink?.password
+          ? {
+              password:
+                this.selectedInstructor.meetingLink.password,
+            }
+          : {}),
+      };
 
       this.bookingService
         .updateMeetingLink(

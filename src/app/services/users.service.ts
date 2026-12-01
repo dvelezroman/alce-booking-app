@@ -85,11 +85,7 @@ export class UsersService implements OnInit{
           this.store.dispatch(setLoggedInStatus({ isLoggedIn: !!response.accessToken }));
           this.store.dispatch(setUserData({ data: response }));
           
-          if (response.role === UserRole.INSTRUCTOR && response.instructor?.meetingLink?.link) {
-            const link = response.instructor.meetingLink.link;
-            localStorage.setItem('instructorLink', link);
-            this.store.dispatch(setInstructorLink({ link }));
-          }
+          this.syncInstructorMeetingLinkFromSession(response);
           
           // Subscribe to push notifications after successful login
           if (response.accessToken) {
@@ -113,6 +109,7 @@ export class UsersService implements OnInit{
           this.store.dispatch(setAdminStatus({ isAdmin: response.role === UserRole.ADMIN }));
           this.store.dispatch(setLoggedInStatus({ isLoggedIn: !!response.accessToken }));
           this.store.dispatch(setUserData({ data: response }));
+          this.syncInstructorMeetingLinkFromSession(response);
         })
       );
   }
@@ -140,8 +137,31 @@ export class UsersService implements OnInit{
           this.store.dispatch(setAdminStatus({ isAdmin: response.role === UserRole.ADMIN }));
           this.store.dispatch(setLoggedInStatus({ isLoggedIn: !!response.accessToken }));
           this.store.dispatch(setUserData({ data: response }));
+          this.syncInstructorMeetingLinkFromSession(response);
         })
       );
+  }
+
+  private syncInstructorMeetingLinkFromSession(
+    response: LoginResponseDto,
+  ): void {
+    if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+      return;
+    }
+
+    if (response.role !== UserRole.INSTRUCTOR) {
+      return;
+    }
+
+    const link = response.instructor?.meetingLink?.link?.trim();
+    if (link) {
+      localStorage.setItem('instructorLink', link);
+      this.store.dispatch(setInstructorLink({ link }));
+      return;
+    }
+
+    localStorage.removeItem('instructorLink');
+    this.store.dispatch(setInstructorLink({ link: null }));
   }
 
   /**

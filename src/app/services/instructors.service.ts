@@ -1,10 +1,9 @@
 import {Injectable, OnInit} from '@angular/core';
 import {HttpClient, HttpParams} from '@angular/common/http';
-import {Observable, Subject, takeUntil, tap, withLatestFrom} from 'rxjs';
+import {Observable, Subject, takeUntil} from 'rxjs';
 import {environment} from "../../environments/environment";
 import {Store} from "@ngrx/store";
 import {Mode, Student} from "./dtos/student.dto";
-import {setUserData} from "../store/user.action";
 import {UserDto} from "./dtos/user.dto";
 import {selectUserData} from "../store/user.selector";
 import {Instructor, RegisterInstructorDto, RegisterInstructorResponseDto} from "./dtos/instructor.dto";
@@ -37,18 +36,8 @@ export class InstructorsService implements OnInit{
     this.unsubscribe$.complete();
   }
 
-  registerInstructor(user: RegisterInstructorDto): Observable<[RegisterInstructorResponseDto, UserDto | null]> {
-    return this.http.post<RegisterInstructorResponseDto>(this.apiUrl, user).pipe(
-      withLatestFrom(this.userData$), // Wait for latest user data
-      tap(([response, userData]) => {
-        this.store.dispatch(setUserData({
-          data: {
-            ...userData,
-            instructor: { ...response }
-          } as UserDto
-        }));
-      })
-    );
+  registerInstructor(user: RegisterInstructorDto): Observable<RegisterInstructorResponseDto> {
+    return this.http.post<RegisterInstructorResponseDto>(this.apiUrl, user);
   }
 
   getAll(status?: string): Observable<Instructor[]> {

@@ -44,6 +44,7 @@ export class StudentLiveClassesComponent implements OnInit, OnDestroy {
   @Output() meetingsCount = new EventEmitter<number>();
   @Output() scheduleClass = new EventEmitter<void>();
   @Output() viewMeetingDetails = new EventEmitter<MeetingDTO>();
+  @Output() classesRefreshed = new EventEmitter<void>();
 
   private readonly destroy$ = new Subject<void>();
 
@@ -145,6 +146,7 @@ export class StudentLiveClassesComponent implements OnInit, OnDestroy {
 
           this.meetingsCount.emit(this.meetings.length);
           this.loading = false;
+          this.classesRefreshed.emit();
         },
 
         error: (error) => {

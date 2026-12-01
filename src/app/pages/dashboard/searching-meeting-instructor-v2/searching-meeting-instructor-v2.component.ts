@@ -141,6 +141,7 @@ export class SearchingMeetingInstructorV2Component implements OnInit {
   userId: number | null = null;
   instructorId: number | null = null;
   instructorLink: string | null = null;
+  instructorMeetingPassword: string | undefined;
 
   /* =========================
      UI
@@ -258,6 +259,12 @@ export class SearchingMeetingInstructorV2Component implements OnInit {
 
         if (userData.instructor) {
           this.instructorId = userData.instructor.id;
+          const meetingLink = userData.instructor.meetingLink;
+          if (meetingLink?.link?.trim()) {
+            this.instructorLink = meetingLink.link.trim();
+          }
+          this.instructorMeetingPassword =
+            meetingLink?.password ?? undefined;
         }
 
         if (
@@ -1025,9 +1032,8 @@ export class SearchingMeetingInstructorV2Component implements OnInit {
             : undefined,
 
         password:
-          isOnline &&
-          this.instructorId
-            ? this.instructorId.toString()
+          isOnline
+            ? this.instructorMeetingPassword
             : undefined,
 
         assignedBy:
