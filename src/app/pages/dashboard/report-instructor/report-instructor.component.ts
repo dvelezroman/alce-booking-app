@@ -29,6 +29,8 @@ import { ReportInstructorHourDetailComponent } from '../../../components/report-
 import { ReportInstructorQuickActionsComponent } from '../../../components/report-instructor/report-instructor-quick-actions/report-instructor-quick-actions.component';
 import { ReportInstructorDailySummaryComponent } from '../../../components/report-instructor/report-instructor-daily-summary/report-instructor-daily-summary.component';
 import { ReportInstructorDaySummaryComponent } from '../../../components/report-instructor/report-instructor-day-summary/report-instructor-day-summary.component';
+import { ReportInstructorPeriodPerformanceComponent } from '../../../components/report-instructor/report-instructor-period-performance/report-instructor-period-performance.component';
+import { InstructorPeriodPerformanceResponse } from '../../../services/dtos/instructor-period-performance.dto';
 
 @Component({
   selector: 'app-report-instructor',
@@ -47,6 +49,7 @@ import { ReportInstructorDaySummaryComponent } from '../../../components/report-
     ReportInstructorQuickActionsComponent,
     ReportInstructorDailySummaryComponent,
     ReportInstructorDaySummaryComponent,
+    ReportInstructorPeriodPerformanceComponent,
   ],
   templateUrl: './report-instructor.component.html',
   styleUrl: './report-instructor.component.scss'
@@ -74,6 +77,10 @@ export class ReportInstructorComponent implements OnInit {
   ========================= */
 
   selectedInstructorDetail: InstructorGroupedData | null = null;
+
+  periodPerformance: InstructorPeriodPerformanceResponse | null = null;
+  periodPerformanceLoading = false;
+  periodPerformanceError = '';
 
   modal: ModalDto = modalInitializer();
 
@@ -153,6 +160,7 @@ export class ReportInstructorComponent implements OnInit {
       }
 
       this.loadInstructorDailySummary();
+      this.loadPeriodPerformanceIfReady();
     }
   }
 
@@ -168,6 +176,38 @@ export class ReportInstructorComponent implements OnInit {
     }
 
     this.fetchMeetings(this.filter.from, this.filter.to);
+    this.loadPeriodPerformanceIfReady();
+  }
+
+  private loadPeriodPerformanceIfReady(): void {
+    if (!this.selectedInstructorId || !this.filter.from || !this.filter.to) {
+      this.periodPerformance = null;
+      this.periodPerformanceError = '';
+      return;
+    }
+
+    this.periodPerformanceLoading = true;
+    this.periodPerformanceError = '';
+    this.reportsService
+      .getInstructorPeriodPerformance(
+        this.selectedInstructorId,
+        this.filter.from,
+        this.filter.to,
+      )
+      .subscribe({
+        next: (data) => {
+          this.periodPerformance = data;
+          this.periodPerformanceLoading = false;
+        },
+        error: (err) => {
+          console.error('Error al cargar rendimiento del instructor:', err);
+          this.periodPerformance = null;
+          this.periodPerformanceLoading = false;
+          this.periodPerformanceError =
+            err?.error?.message ||
+            'No se pudo cargar el rendimiento del instructor en el periodo.';
+        },
+      });
   }
 
   private fetchMeetings(from?: string, to?: string): void {
@@ -471,8 +511,15 @@ export class ReportInstructorComponent implements OnInit {
   selectInstructorDetail(
     instructor: InstructorGroupedData,
   ): void {
-    this.selectedInstructorDetail =
-      instructor;
+    this.selectedInstructorDetail = instructor;
+
+    const userId = instructor.user?.id;
+    const match = this.instructors.find((u) => u.id === userId);
+    if (match?.instructor?.id) {
+      this.selectedInstructorId = match.instructor.id;
+      this.filter.instructorName = `${match.firstName} ${match.lastName}`;
+      this.loadPeriodPerformanceIfReady();
+    }
   }
 
   clearInstructorDetail(): void {

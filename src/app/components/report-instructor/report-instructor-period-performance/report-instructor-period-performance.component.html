@@ -1,0 +1,125 @@
+<section class="instructor-period-performance" *ngIf="instructorName || data">
+
+  <header class="instructor-period-performance__header">
+    <div class="instructor-period-performance__titles">
+      <h2>Rendimiento en el periodo</h2>
+      <p *ngIf="data">
+        {{ instructorName || instructor?.instructorName }} ·
+        {{ data.period.from }} → {{ data.period.to }}
+      </p>
+      <p *ngIf="!data && !loading">
+        Selecciona un instructor y rango de fechas, luego busca.
+      </p>
+    </div>
+  </header>
+
+  <div *ngIf="loading" class="instructor-period-performance__state">
+    Cargando métricas del instructor…
+  </div>
+
+  <div
+    *ngIf="!loading && error"
+    class="instructor-period-performance__state instructor-period-performance__state--error"
+  >
+    {{ error }}
+  </div>
+
+  <ng-container *ngIf="!loading && data && instructor">
+
+    <div class="instructor-period-performance__grid instructor-period-performance__grid--primary">
+      <article class="kpi">
+        <span class="kpi__label">Sesiones de clase</span>
+        <strong class="kpi__value">{{ instructor.totalClassSessions }}</strong>
+        <span class="kpi__hint">Slots únicos (día + hora)</span>
+      </article>
+      <article class="kpi">
+        <span class="kpi__label">Citas en agenda</span>
+        <strong class="kpi__value">{{ instructor.totalMeetings }}</strong>
+        <span class="kpi__hint">Registros estudiante-instructor</span>
+      </article>
+      <article class="kpi">
+        <span class="kpi__label">Estudiantes distintos</span>
+        <strong class="kpi__value">{{ instructor.uniqueStudentsCount }}</strong>
+        <span class="kpi__hint">Alumnos únicos atendidos</span>
+      </article>
+      <article class="kpi kpi--rating">
+        <span class="kpi__label">Calificación promedio</span>
+        <strong class="kpi__value">{{ ratingLabel }}</strong>
+        <span class="kpi__hint">Evaluaciones aceptadas 1–10</span>
+      </article>
+    </div>
+
+    <h3 class="instructor-period-performance__subtitle">Asistencia en citas</h3>
+    <div class="instructor-period-performance__grid">
+      <article class="kpi kpi--success">
+        <span class="kpi__label">Asistió (Sí)</span>
+        <strong class="kpi__value">{{ instructor.presentMeetings }}</strong>
+      </article>
+      <article class="kpi kpi--warning">
+        <span class="kpi__label">Inasistencia marcada (No)</span>
+        <strong class="kpi__value">{{ instructor.absentMeetings }}</strong>
+      </article>
+      <article class="kpi">
+        <span class="kpi__label">Sin marcar</span>
+        <strong class="kpi__value">{{ instructor.unmarkedMeetings }}</strong>
+      </article>
+      <article class="kpi kpi--danger">
+        <span class="kpi__label">Canceladas</span>
+        <strong class="kpi__value">{{ instructor.cancelledMeetings }}</strong>
+      </article>
+    </div>
+
+    <h3 class="instructor-period-performance__subtitle">Promedios por sesión de clase</h3>
+    <div class="instructor-period-performance__grid">
+      <article class="kpi">
+        <span class="kpi__label">Estudiantes/sesión</span>
+        <strong class="kpi__value">{{ instructor.avgStudentsPerClass }}</strong>
+      </article>
+      <article class="kpi">
+        <span class="kpi__label">Asistentes/sesión</span>
+        <strong class="kpi__value">{{ instructor.avgPresentStudentsPerClass }}</strong>
+      </article>
+      <article class="kpi">
+        <span class="kpi__label">Inasist. marcad./sesión</span>
+        <strong class="kpi__value">{{ instructor.avgAbsentStudentsPerClass }}</strong>
+      </article>
+      <article class="kpi">
+        <span class="kpi__label">% asistencia/sesión</span>
+        <strong class="kpi__value">{{ instructor.avgStudentAttendanceRatePerClass }}%</strong>
+      </article>
+    </div>
+
+    <h3 class="instructor-period-performance__subtitle">Modalidad y tasas</h3>
+    <div class="instructor-period-performance__grid">
+      <article class="kpi">
+        <span class="kpi__label">Citas online</span>
+        <strong class="kpi__value">{{ instructor.onlineMeetings }}</strong>
+      </article>
+      <article class="kpi">
+        <span class="kpi__label">Citas presenciales</span>
+        <strong class="kpi__value">{{ instructor.presencialMeetings }}</strong>
+      </article>
+      <article class="kpi">
+        <span class="kpi__label">% sobre citas vigentes</span>
+        <strong class="kpi__value">{{ instructor.attendanceRate }}%</strong>
+        <span class="kpi__hint">Excluye canceladas</span>
+      </article>
+      <article class="kpi">
+        <span class="kpi__label">% citas marcadas Sí/No</span>
+        <strong class="kpi__value">{{ instructor.attendanceRateMarkedOnly }}%</strong>
+        <span class="kpi__hint">Solo asistencia registrada</span>
+      </article>
+    </div>
+
+    <details class="instructor-period-performance__glossary" *ngIf="data.glossary?.length">
+      <summary>¿Qué significan estas cifras?</summary>
+      <ul>
+        <li *ngFor="let item of data.glossary">
+          <strong>{{ item.term }}:</strong> {{ item.description }}
+        </li>
+      </ul>
+    </details>
+
+  </ng-container>
+
+</section>

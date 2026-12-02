@@ -6,6 +6,7 @@ import {Injectable} from "@angular/core";
 import {GenerateStudentHistoryResponse, MeetingDataI, MeetingReportDetailed, StatisticalDataI, StudentHistoryStatusResponse} from "./dtos/meeting-theme.dto";
 import {UserRole, UsersResponse, UserStatus} from "./dtos/user.dto";
 import { InstructorsGroupedByDate } from "./dtos/instructor-attendance-grouped.dto";
+import { InstructorPeriodPerformanceResponse } from "./dtos/instructor-period-performance.dto";
 import {
   AbsentStudentsExcelFilterDto,
   ActiveStudentsReportFiltersDto,
@@ -144,6 +145,18 @@ export class ReportsService {
     }
 
     return this.http.get<InstructorsGroupedByDate>(`${this.apiUrl}/instructor/${instructorId}/hours`, { params });
+  }
+
+  getInstructorPeriodPerformance(
+    instructorId: number,
+    from: string,
+    to: string,
+  ): Observable<InstructorPeriodPerformanceResponse> {
+    const params = new HttpParams().set('from', from).set('to', to);
+    return this.http.get<InstructorPeriodPerformanceResponse>(
+      `${this.apiUrl}/instructor/${instructorId}/performance`,
+      { params },
+    );
   }
 
   getInstructorsMeetingsGroupedByHour(from: string, to: string): Observable<InstructorsGroupedByDate> {
