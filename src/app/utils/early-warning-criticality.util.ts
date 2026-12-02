@@ -10,13 +10,34 @@ export interface EarlyWarningCriticalityInput {
   followUpPending?: boolean;
 }
 
+/** Alineado con prioridad del API (poca prog. > etapa larga) y gravedad sobre umbral. */
+const CRITICALITY_WEIGHTS = {
+  alertBoth: 40,
+  alertLowOnly: 28,
+  alertLongOnly: 14,
+  stageBaseAtThreshold: 8,
+  stageOverThresholdFactor: 48,
+  stageMax: 32,
+  schedulingBase: 6,
+  schedulingDeficitFactor: 30,
+  schedulingMax: 26,
+  followUpPending: 8,
+} as const;
+
+const LEVEL_THRESHOLDS: Record<EarlyWarningCriticalityLevel, number> = {
+  5: 70,
+  4: 50,
+  3: 34,
+  2: 18,
+  1: 0,
+};
+
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
 /**
- * 1 = verde (riesgo bajo) … 5 = rojo (riesgo muy alto), según tipo de alerta
- * y cuánto superan los umbrales de etapa y programación.
+ * 1 = verde (riesgo bajo) … 5 = rojo (riesgo muy alto).
  */
 export function computeEarlyWarningCriticality(
   row: EarlyWarningCriticalityInput,
@@ -24,31 +45,42 @@ export function computeEarlyWarningCriticality(
   let score = 0;
 
   if (row.lowScheduling && row.longTimeInStage) {
-    score += 36;
+    score += CRITICALITY_WEIGHTS.alertBoth;
   } else if (row.lowScheduling) {
-    score += 24;
+    score += CRITICALITY_WEIGHTS.alertLowOnly;
   } else if (row.longTimeInStage) {
-    score += 14;
+    score += CRITICALITY_WEIGHTS.alertLongOnly;
   }
 
   if (row.longTimeInStage && row.maxDaysInCurrentStage > 0) {
     const ratio = row.daysInStage / row.maxDaysInCurrentStage;
-    score += clamp((ratio - 0.75) * 28, 0, 32);
+    const overThreshold = Math.max(0, ratio - 1);
+    score += clamp(
+      CRITICALITY_WEIGHTS.stageBaseAtThreshold +
+        overThreshold * CRITICALITY_WEIGHTS.stageOverThresholdFactor,
+      0,
+      CRITICALITY_WEIGHTS.stageMax,
+    );
   }
 
   if (row.lowScheduling && row.minHoursScheduled > 0) {
-    const coverage = row.meetingsInWindow / row.minHoursScheduled;
-    score += clamp((1 - coverage) * 32, 6, 28);
+    const deficit = 1 - row.meetingsInWindow / row.minHoursScheduled;
+    score += clamp(
+      CRITICALITY_WEIGHTS.schedulingBase +
+        deficit * CRITICALITY_WEIGHTS.schedulingDeficitFactor,
+      0,
+      CRITICALITY_WEIGHTS.schedulingMax,
+    );
   }
 
   if (row.followUpPending) {
-    score += 6;
+    score += CRITICALITY_WEIGHTS.followUpPending;
   }
 
-  if (score >= 78) return 5;
-  if (score >= 58) return 4;
-  if (score >= 40) return 3;
-  if (score >= 22) return 2;
+  if (score >= LEVEL_THRESHOLDS[5]) return 5;
+  if (score >= LEVEL_THRESHOLDS[4]) return 4;
+  if (score >= LEVEL_THRESHOLDS[3]) return 3;
+  if (score >= LEVEL_THRESHOLDS[2]) return 2;
   return 1;
 }
 
@@ -72,3 +104,35 @@ export function earlyWarningCriticalityRowClass(
 ): string {
   return `${block}__row--criticality-${level}`;
 }
+
+export const EARLY_WARNING_CRITICALITY_LEGEND: ReadonlyArray<{
+  level: EarlyWarningCriticalityLevel;
+  label: string;
+  description: string;
+}> = [
+  {
+    level: 1,
+    label: CRITICALITY_LABELS[1],
+    description: 'Una alerta leve, cerca del umbral',
+  },
+  {
+    level: 2,
+    label: CRITICALITY_LABELS[2],
+    description: 'Una alerta o poco margen en etapa/programación',
+  },
+  {
+    level: 3,
+    label: CRITICALITY_LABELS[3],
+    description: 'Alerta marcada o dos señales moderadas',
+  },
+  {
+    level: 4,
+    label: CRITICALITY_LABELS[4],
+    description: 'Ambas alertas o mucho desvío del umbral',
+  },
+  {
+    level: 5,
+    label: CRITICALITY_LABELS[5],
+    description: 'Ambas alertas graves o seguimiento pendiente urgente',
+  },
+];

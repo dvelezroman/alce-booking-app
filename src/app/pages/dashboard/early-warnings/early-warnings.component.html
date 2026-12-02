@@ -329,6 +329,30 @@
   <p *ngIf="error" class="early-warnings__error">{{ error }}</p>
   <p *ngIf="loading" class="early-warnings__loading">Cargando…</p>
 
+  <aside
+    class="early-warnings__legend"
+    *ngIf="!loading && list?.items?.length"
+    aria-label="Leyenda de criticidad por fila"
+  >
+    <span class="early-warnings__legend-title">Criticidad de la fila</span>
+    <ul class="early-warnings__legend-list">
+      <li
+        *ngFor="let item of criticalityLegend"
+        class="early-warnings__legend-item"
+      >
+        <span
+          class="early-warnings__legend-swatch"
+          [class]="criticalityLegendSwatchClass(item.level)"
+          aria-hidden="true"
+        ></span>
+        <span class="early-warnings__legend-copy">
+          <strong>{{ item.label }}</strong>
+          <small>{{ item.description }}</small>
+        </span>
+      </li>
+    </ul>
+  </aside>
+
   <div class="early-warnings__table-wrap" *ngIf="!loading && list">
     <table class="early-warnings__table">
       <thead>

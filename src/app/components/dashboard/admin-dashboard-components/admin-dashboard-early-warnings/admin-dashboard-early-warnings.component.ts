@@ -8,6 +8,8 @@ import {
 } from '../../../../services/dtos/early-warnings.dto';
 import {
   computeEarlyWarningCriticality,
+  EARLY_WARNING_CRITICALITY_LEGEND,
+  EarlyWarningCriticalityLevel,
   earlyWarningCriticalityLabel,
   earlyWarningCriticalityRowClass,
 } from '../../../../utils/early-warning-criticality.util';
@@ -20,6 +22,8 @@ import {
   styleUrl: './admin-dashboard-early-warnings.component.scss',
 })
 export class AdminDashboardEarlyWarningsComponent implements OnInit {
+  readonly criticalityLegend = EARLY_WARNING_CRITICALITY_LEGEND;
+
   loading = false;
   summary: EarlyWarningSummaryDto | null = null;
 
@@ -51,13 +55,27 @@ export class AdminDashboardEarlyWarningsComponent implements OnInit {
     return row.studentId;
   }
 
+  criticalityLevel(row: EarlyWarningRowDto): EarlyWarningCriticalityLevel {
+    return computeEarlyWarningCriticality(row);
+  }
+
   rowCriticalityClass(row: EarlyWarningRowDto): string {
-    const level = computeEarlyWarningCriticality(row);
-    return earlyWarningCriticalityRowClass(level, 'admin-dashboard-early-warnings');
+    return earlyWarningCriticalityRowClass(
+      this.criticalityLevel(row),
+      'admin-dashboard-early-warnings',
+    );
   }
 
   rowCriticalityTitle(row: EarlyWarningRowDto): string {
-    const level = computeEarlyWarningCriticality(row);
-    return earlyWarningCriticalityLabel(level);
+    return earlyWarningCriticalityLabel(this.criticalityLevel(row));
+  }
+
+  criticalityLegendSwatchClass(
+    level: EarlyWarningCriticalityLevel,
+  ): string {
+    return earlyWarningCriticalityRowClass(
+      level,
+      'admin-dashboard-early-warnings',
+    );
   }
 }

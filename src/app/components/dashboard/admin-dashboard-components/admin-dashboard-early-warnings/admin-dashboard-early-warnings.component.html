@@ -47,6 +47,25 @@
     Cargando alertas…
   </div>
 
+  <div
+    *ngIf="!loading && summary && summary.top.length > 0"
+    class="admin-dashboard-early-warnings__legend"
+    aria-label="Leyenda de colores por criticidad"
+  >
+    <span
+      *ngFor="let item of criticalityLegend"
+      class="admin-dashboard-early-warnings__legend-chip"
+      [title]="item.description"
+    >
+      <span
+        class="admin-dashboard-early-warnings__legend-swatch"
+        [class]="criticalityLegendSwatchClass(item.level)"
+        aria-hidden="true"
+      ></span>
+      {{ item.label }}
+    </span>
+  </div>
+
   <ul
     *ngIf="!loading && summary && summary.top.length > 0"
     class="admin-dashboard-early-warnings__list"
