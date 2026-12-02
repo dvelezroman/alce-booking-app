@@ -1052,6 +1052,118 @@
 
 
     <!-- =====================================================
+         MANUAL REPORT TRIGGERS
+    ====================================================== -->
+
+    <section class="manual-triggers">
+
+      <header class="manual-triggers__header">
+
+        <div>
+          <h2 class="manual-triggers__title">
+            Envío manual de reportes
+          </h2>
+
+          <p class="manual-triggers__description">
+            Ejecuta los mismos procesos que los crons programados. Los correos
+            van a los destinatarios de esta lista (y adjuntos cuando aplique).
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="report-recipients__refresh"
+          [disabled]="triggersLoading || !!triggeringKey"
+          (click)="loadReportTriggers()"
+        >
+          Actualizar lista
+        </button>
+
+      </header>
+
+      <div class="manual-triggers__notice">
+        Solo ejecuta un envío a la vez. Algunos reportes mensuales usan el
+        periodo del cron (p. ej. mes anterior).
+      </div>
+
+      <div
+        *ngIf="triggersLoading"
+        class="recipients-list__state"
+      >
+        Cargando opciones de envío…
+      </div>
+
+      <div
+        *ngIf="!triggersLoading && triggersError"
+        class="recipients-list__state recipients-list__state--error"
+      >
+        {{ triggersError }}
+        <button
+          type="button"
+          class="recipient-button recipient-button--secondary"
+          (click)="loadReportTriggers()"
+        >
+          Reintentar
+        </button>
+      </div>
+
+      <div
+        *ngIf="!triggersLoading && !triggersError"
+        class="manual-triggers__grid"
+      >
+        <article
+          class="manual-triggers__card"
+          *ngFor="let trigger of reportTriggers"
+          [class.manual-triggers__card--disabled]="!trigger.available"
+        >
+          <header class="manual-triggers__card-header">
+            <h3>{{ trigger.label }}</h3>
+            <span
+              class="manual-triggers__badge"
+              *ngIf="trigger.scheduleHint"
+            >
+              {{ trigger.scheduleHint }}
+            </span>
+          </header>
+
+          <p class="manual-triggers__card-desc">
+            {{ trigger.description }}
+          </p>
+
+          <p
+            class="manual-triggers__card-template"
+            *ngIf="trigger.templateName"
+          >
+            Plantilla: <code>{{ trigger.templateName }}</code>
+          </p>
+
+          <p
+            class="manual-triggers__card-unavailable"
+            *ngIf="!trigger.available && trigger.unavailableReason"
+          >
+            {{ trigger.unavailableReason }}
+          </p>
+
+          <footer class="manual-triggers__card-footer">
+            <button
+              type="button"
+              class="recipient-button recipient-button--primary"
+              [disabled]="!trigger.available || !!triggeringKey"
+              (click)="confirmTriggerRun(trigger)"
+            >
+              {{
+                triggeringKey === trigger.key
+                  ? 'Enviando…'
+                  : 'Enviar ahora'
+              }}
+            </button>
+          </footer>
+        </article>
+      </div>
+
+    </section>
+
+    <!-- =====================================================
          SECURITY
     ====================================================== -->
 

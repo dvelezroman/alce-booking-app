@@ -5,6 +5,10 @@ import {
   AdminReportRecipient,
   AdminReportRecipientsService,
 } from '../../../services/admin-report-recipients.service';
+import {
+  AdminReportNotificationTrigger,
+  AdminReportNotificationsService,
+} from '../../../services/admin-report-notifications.service';
 import { UserSelectorComponent } from '../../../components/notifications/user-selector/user-selector.component';
 import { UserDto } from '../../../services/dtos/user.dto';
 import {
@@ -40,12 +44,80 @@ export class AdminReportRecipientsComponent implements OnInit {
   modal: ModalDto = modalInitializer();
   pendingRemove: AdminReportRecipient | null = null;
 
+  reportTriggers: AdminReportNotificationTrigger[] = [];
+  triggersLoading = false;
+  triggersError = '';
+  triggeringKey: string | null = null;
+  pendingTrigger: AdminReportNotificationTrigger | null = null;
+
   constructor(
     private readonly adminReportRecipientsService: AdminReportRecipientsService,
+    private readonly adminReportNotificationsService: AdminReportNotificationsService,
   ) {}
 
   ngOnInit(): void {
     this.fetch();
+    this.loadReportTriggers();
+  }
+
+  loadReportTriggers(): void {
+    this.triggersLoading = true;
+    this.triggersError = '';
+    this.adminReportNotificationsService.listTriggers().subscribe({
+      next: (items) => {
+        this.reportTriggers = items || [];
+        this.triggersLoading = false;
+      },
+      error: (err) => {
+        console.error('[AdminReportRecipients] triggers', err);
+        this.triggersError =
+          'No se pudo cargar la lista de envíos manuales.';
+        this.triggersLoading = false;
+      },
+    });
+  }
+
+  confirmTriggerRun(trigger: AdminReportNotificationTrigger): void {
+    if (!trigger.available || this.triggeringKey) return;
+    this.pendingTrigger = trigger;
+    this.modal = {
+      ...modalInitializer(),
+      show: true,
+      title: 'Confirmar envío manual',
+      message: `¿Ejecutar ahora <strong>${trigger.label}</strong>?<br/><br/>Se usarán los destinatarios configurados en esta página. El proceso puede tardar varios minutos.`,
+      showButtons: true,
+      isInfo: true,
+      confirm: () => {
+        this.modal.show = false;
+        this.runTriggerConfirmed();
+      },
+      close: () => {
+        this.pendingTrigger = null;
+        this.modal.show = false;
+      },
+    };
+  }
+
+  private runTriggerConfirmed(): void {
+    const trigger = this.pendingTrigger;
+    this.pendingTrigger = null;
+    if (!trigger) return;
+
+    this.triggeringKey = trigger.key;
+    this.adminReportNotificationsService.trigger(trigger.key).subscribe({
+      next: (res) => {
+        this.triggeringKey = null;
+        this.showSuccess(res?.message || 'Envío ejecutado correctamente.');
+      },
+      error: (err) => {
+        this.triggeringKey = null;
+        console.error('[AdminReportRecipients] trigger', err);
+        this.showError(
+          err?.error?.message ||
+            'No se pudo ejecutar el envío. Revisa los logs del API.',
+        );
+      },
+    });
   }
 
   fetch(): void {
