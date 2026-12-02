@@ -486,16 +486,21 @@
       aria-labelledby="attention-title"
       (click)="$event.stopPropagation()"
     >
-      <h2 id="attention-title">
-        Llamada de atención
-        <small>({{ attentionTargetIds.length }} estudiante{{
-          attentionTargetIds.length === 1 ? '' : 's'
-        }})</small>
-      </h2>
-      <p class="early-warnings__modal-hint">
-        El mismo mensaje se envía por los canales marcados. WhatsApp (solo
-        individual) usa la plantilla del notificador.
-      </p>
+      <header class="early-warnings__modal-header">
+        <p class="early-warnings__modal-eyebrow">Alertas tempranas</p>
+        <h2 id="attention-title">
+          <span class="early-warnings__modal-title">Llamada de atención</span>
+          <small class="early-warnings__modal-student">({{ attentionTargetIds.length }} estudiante{{
+            attentionTargetIds.length === 1 ? '' : 's'
+          }})</small>
+        </h2>
+        <p class="early-warnings__modal-hint">
+          El mismo mensaje se envía por los canales marcados. WhatsApp (solo
+          individual) usa la plantilla del notificador.
+        </p>
+      </header>
+
+      <div class="early-warnings__modal-form">
 
       <fieldset class="early-warnings__channels">
         <legend>Canales</legend>
@@ -525,12 +530,12 @@
         </p>
       </fieldset>
 
-      <label>
+      <label class="early-warnings__modal-field">
         Asunto / título
         <input type="text" [(ngModel)]="attentionTitle" name="attentionTitle" />
       </label>
 
-      <label>
+      <label class="early-warnings__modal-field">
         Mensaje
         <textarea
           rows="5"
@@ -548,16 +553,19 @@
         Marcar seguimiento como realizado al enviar
       </label>
 
+      </div>
+
       <div class="early-warnings__modal-actions">
         <button
           type="button"
-          class="early-warnings__ghost"
+          class="early-warnings__ghost early-warnings__btn"
           (click)="closeAttentionModal()"
         >
           Cancelar
         </button>
         <button
           type="button"
+          class="early-warnings__btn early-warnings__btn--attention"
           [disabled]="attentionSending"
           (click)="submitAttentionCall()"
         >
@@ -578,13 +586,20 @@
       aria-labelledby="follow-up-title"
       (click)="$event.stopPropagation()"
     >
-      <h2 id="follow-up-title">Seguimiento — {{ fullName(editRow) }}</h2>
-      <p class="early-warnings__modal-hint">
-        Registra cómo contactaste al estudiante. Al guardar, se marcará el
-        seguimiento como realizado para las alertas actuales.
-      </p>
+      <header class="early-warnings__modal-header">
+        <p class="early-warnings__modal-eyebrow">Alertas tempranas</p>
+        <h2 id="follow-up-title">
+          <span class="early-warnings__modal-title">Seguimiento</span>
+          <span class="early-warnings__modal-student">{{ fullName(editRow) }}</span>
+        </h2>
+        <p class="early-warnings__modal-hint">
+          Registra cómo contactaste al estudiante. Al guardar, se marcará el
+          seguimiento como realizado para las alertas actuales.
+        </p>
+      </header>
 
-      <label>
+      <div class="early-warnings__modal-form">
+      <label class="early-warnings__modal-field">
         Canal
         <select [(ngModel)]="followUpChannel" name="followUpChannel">
           <option [ngValue]="null">Seleccionar…</option>
@@ -594,12 +609,12 @@
         </select>
       </label>
 
-      <label>
+      <label class="early-warnings__modal-field">
         Fecha de contacto
         <input type="date" [(ngModel)]="followUpContactDate" name="followUpContactDate" />
       </label>
 
-      <label>
+      <label class="early-warnings__modal-field">
         Nota / informe
         <textarea
           rows="4"
@@ -608,13 +623,15 @@
           placeholder="Resumen de la conversación, acuerdos, etc."
         ></textarea>
       </label>
+      </div>
 
       <div class="early-warnings__modal-actions">
-        <button type="button" class="early-warnings__ghost" (click)="closeFollowUpEditor()">
+        <button type="button" class="early-warnings__ghost early-warnings__btn" (click)="closeFollowUpEditor()">
           Cancelar
         </button>
         <button
           type="button"
+          class="early-warnings__btn early-warnings__btn--primary"
           [disabled]="followUpSaving"
           (click)="submitFollowUpEditor()"
         >
