@@ -241,6 +241,9 @@ export class StudentDashboardComponent implements OnInit, OnChanges, OnDestroy {
         StudentDashboardComponent.ATTENDANCE_LOOKBACK_YEARS
     );
 
+    const recentFrom = new Date(today);
+    recentFrom.setDate(today.getDate() - 14);
+
     forkJoin({
       scheduleWindow: this.bookingService.searchMeetings({
         studentId,
@@ -256,11 +259,18 @@ export class StudentDashboardComponent implements OnInit, OnChanges, OnDestroy {
         assigned: undefined,
         present: 'true',
       }),
+      recentActivity: this.bookingService.searchMeetings({
+        studentId,
+        from: this.formatDateForMeetingsRequest(recentFrom),
+        to: this.formatDateForMeetingsRequest(toDate),
+        assigned: undefined,
+      }),
     }).subscribe({
-      next: ({ scheduleWindow, attendedHistory }) => {
+      next: ({ scheduleWindow, attendedHistory, recentActivity }) => {
         this.meetings = this.mergeMeetingsById(
           scheduleWindow,
-          attendedHistory
+          attendedHistory,
+          recentActivity,
         );
         this.isLoadingMeetings = false;
       },

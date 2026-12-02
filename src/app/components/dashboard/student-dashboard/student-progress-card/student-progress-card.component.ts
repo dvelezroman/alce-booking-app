@@ -24,6 +24,12 @@ import {
   STUDENT_CLASS_ACCESS_BEFORE_MS,
 } from '../../../../utils/student-meeting-access.util';
 import { formatMeetingUrlForOpen } from '../../../../utils/meeting-url.util';
+import {
+  computeCurrentStudyStreak,
+  getMeetingLocalDate,
+  startOfDay,
+  formatStudyStreakDateKey,
+} from '../../../../utils/student-study-streak.util';
 
 
 @Component({
@@ -529,56 +535,7 @@ export class StudentProgressCardComponent {
   ========================= */
 
   get studyStreak(): number {
-    const classDates =
-      this.getUniqueClassDates();
-
-    if (
-      classDates.length === 0
-    ) {
-      return 0;
-    }
-
-    const availableDates =
-      new Set(classDates);
-
-    let streak = 0;
-
-    let currentDate =
-      this.startOfDay(
-        new Date()
-      );
-
-    /*
-     * Si hoy todavía no tiene clase,
-     * comenzamos a revisar desde ayer.
-     */
-    if (
-      !availableDates.has(
-        this.toDateKey(
-          currentDate
-        )
-      )
-    ) {
-      currentDate.setDate(
-        currentDate.getDate() - 1
-      );
-    }
-
-    while (
-      availableDates.has(
-        this.toDateKey(
-          currentDate
-        )
-      )
-    ) {
-      streak++;
-
-      currentDate.setDate(
-        currentDate.getDate() - 1
-      );
-    }
-
-    return streak;
+    return computeCurrentStudyStreak(this.meetings);
   }
 
 
@@ -671,12 +628,7 @@ export class StudentProgressCardComponent {
               date.getTime() <=
               today.getTime()
           )
-          .map(
-            (date) =>
-              this.toDateKey(
-                date
-              )
-          )
+          .map((date) => formatStudyStreakDateKey(date))
       ),
     ].sort(
       (a, b) =>
@@ -697,38 +649,7 @@ export class StudentProgressCardComponent {
   private getAttendanceDate(
     meeting: MeetingDTO
   ): Date | null {
-    const rawDate =
-      meeting.localdate ??
-      meeting.date;
-
-    if (!rawDate) {
-      return null;
-    }
-
-    if (rawDate instanceof Date) {
-      return this.startOfDay(rawDate);
-    }
-
-    const dateText = String(rawDate);
-    const datePart = dateText.split('T')[0];
-
-    const [
-      year,
-      month,
-      day,
-    ] = datePart
-      .split('-')
-      .map(Number);
-
-    if (year && month && day) {
-      return new Date(year, month - 1, day);
-    }
-
-    const parsedDate = new Date(rawDate);
-
-    return Number.isNaN(parsedDate.getTime())
-      ? null
-      : this.startOfDay(parsedDate);
+    return getMeetingLocalDate(meeting);
   }
 
 
@@ -739,45 +660,7 @@ export class StudentProgressCardComponent {
   private startOfDay(
     date: Date
   ): Date {
-    const normalizedDate =
-      new Date(date);
-
-    normalizedDate.setHours(
-      0,
-      0,
-      0,
-      0
-    );
-
-    return normalizedDate;
-  }
-
-
-  private toDateKey(
-    date: Date
-  ): string {
-    const year =
-      date.getFullYear();
-
-    const month =
-      `${date.getMonth() + 1}`
-        .padStart(
-          2,
-          '0'
-        );
-
-    const day =
-      `${date.getDate()}`
-        .padStart(
-          2,
-          '0'
-        );
-
-    return (
-      `${year}-` +
-      `${month}-` +
-      `${day}`
-    );
+    return startOfDay(date);
   }
 
 

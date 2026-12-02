@@ -43,6 +43,21 @@
       <p class="study-streak__message">
         {{ motivationalMessage }}
       </p>
+
+      <dl class="study-streak__stats">
+        <div class="study-streak__stat">
+          <dt>Esta semana</dt>
+          <dd>{{ classesThisWeek }} {{ classesThisWeek === 1 ? 'día' : 'días' }}</dd>
+        </div>
+
+        <div
+          class="study-streak__stat"
+          *ngIf="showBestStreak"
+        >
+          <dt>Tu récord</dt>
+          <dd>{{ bestStreak }} días</dd>
+        </div>
+      </dl>
     </div>
 
     <div
@@ -55,21 +70,20 @@
           let day of streakDays;
           trackBy: trackByDate
         "
-        [class.streak-day--completed]="
-          day.isCompleted
+        [class.streak-day--attended]="day.state === 'attended'"
+        [class.streak-day--absent]="day.state === 'absent'"
+        [class.streak-day--cancelled]="day.state === 'cancelled'"
+        [class.streak-day--upcoming]="day.state === 'upcoming'"
+        [class.streak-day--today]="day.isToday"
+        [class.streak-day--today-attended]="
+          day.isToday && day.state === 'attended'
         "
-        [class.streak-day--today]="
-          day.isToday
-        "
-        [class.streak-day--today-completed]="
-          day.isToday && day.isCompleted
-        "
+        [attr.aria-label]="dayAriaLabel(day)"
       >
         <div class="streak-day__status">
 
-          <!-- DÍA ACTUAL -->
           <svg
-            *ngIf="day.isToday"
+            *ngIf="day.isToday && day.state !== 'attended'"
             width="21"
             height="21"
             viewBox="0 0 24 24"
@@ -84,9 +98,8 @@
             />
           </svg>
 
-          <!-- DÍA COMPLETADO -->
           <svg
-            *ngIf="!day.isToday && day.isCompleted"
+            *ngIf="day.state === 'attended'"
             width="21"
             height="21"
             viewBox="0 0 24 24"
@@ -102,23 +115,27 @@
             />
           </svg>
 
-          <!-- DÍA SIN ACTIVIDAD -->
-          <svg
-            *ngIf="!day.isToday && !day.isCompleted"
-            width="21"
-            height="21"
-            viewBox="0 0 24 24"
-            fill="none"
+          <span
+            *ngIf="day.state === 'cancelled'"
+            class="streak-day__symbol"
             aria-hidden="true"
           >
-            <path
-              d="m6.5 12.5 3.4 3.4 7.6-8"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
+            –
+          </span>
+
+          <span
+            *ngIf="day.state === 'absent'"
+            class="streak-day__symbol"
+            aria-hidden="true"
+          >
+            ×
+          </span>
+
+          <span
+            *ngIf="day.state === 'upcoming'"
+            class="streak-day__dot"
+            aria-hidden="true"
+          ></span>
 
         </div>
 
@@ -127,6 +144,10 @@
         </span>
       </div>
     </div>
+
+    <p class="study-streak__legend">
+      Asistida · Programada · No asistida · Cancelada
+    </p>
   </ng-template>
 
 </section>
