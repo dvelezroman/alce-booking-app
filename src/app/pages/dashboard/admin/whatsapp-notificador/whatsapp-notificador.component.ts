@@ -44,6 +44,7 @@ import {
   getStudentDisplayContact,
   mapStudentToRecipient,
 } from '../../../../shared/utils/whatsapp-phone.util';
+import { WHATSAPP_UTILITY_CONTENT_MESSAGE_MAX } from '../../../../shared/constants/whatsapp-utility-template.constants';
 
 const MAX_PHONES_PER_SEND = 10;
 
@@ -65,7 +66,6 @@ class WhatsappJobOutcomeError extends Error {
 export class WhatsappNotificadorComponent implements OnInit, OnDestroy {
   batchId: string = crypto.randomUUID();
   contact = '';
-  contentMessage = '';
 
   selectedRecipients: StudentRecipient[] = [];
   selectorResetTrigger = 0;
@@ -82,7 +82,9 @@ export class WhatsappNotificadorComponent implements OnInit, OnDestroy {
   loadingTemplates = false;
   savingTemplate = false;
   newTemplateName = '';
+  newTemplateBody = '';
   showSaveTemplateForm = false;
+  showEditTemplateForm = false;
 
   validating = false;
   sending = false;
@@ -96,6 +98,7 @@ export class WhatsappNotificadorComponent implements OnInit, OnDestroy {
   modal: ModalDto = modalInitializer();
 
   readonly maxPhonesPerSend = MAX_PHONES_PER_SEND;
+  readonly contentMessageMaxLength = WHATSAPP_UTILITY_CONTENT_MESSAGE_MAX;
 
   /** Guía de uso visible por defecto; el usuario puede ocultarla. */
   helpExpanded = true;
@@ -180,7 +183,7 @@ export class WhatsappNotificadorComponent implements OnInit, OnDestroy {
     if (this.jobInProgress) {
       return false;
     }
-    if (!this.contentMessage.trim()) {
+    if (this.selectedTemplateId == null || !this.selectedTemplateBody.trim()) {
       return false;
     }
     if (this.showSingleContactField && !this.contact.trim()) {
@@ -242,6 +245,10 @@ export class WhatsappNotificadorComponent implements OnInit, OnDestroy {
     return this.templates.find((t) => t.id === this.selectedTemplateId) ?? null;
   }
 
+  get selectedTemplateBody(): string {
+    return this.selectedTemplate?.body?.trim() ?? '';
+  }
+
   onStudentsSelected(users: UserDto[]): void {
     this.selectedRecipients = users.map(mapStudentToRecipient);
     this.validation = null;
@@ -256,18 +263,11 @@ export class WhatsappNotificadorComponent implements OnInit, OnDestroy {
     }
   }
 
-  onContentMessageChange(): void {
-    this.validation = null;
-    this.error = null;
-  }
-
   onTemplateSelect(templateId: number | null): void {
     this.selectedTemplateId = templateId;
-    const template = this.templates.find((t) => t.id === templateId);
-    if (template) {
-      this.contentMessage = template.body;
-      this.validation = null;
-    }
+    this.showEditTemplateForm = false;
+    this.validation = null;
+    this.error = null;
   }
 
   loadTemplates(): void {
@@ -289,24 +289,61 @@ export class WhatsappNotificadorComponent implements OnInit, OnDestroy {
   }
 
   openSaveTemplateForm(): void {
-    if (!this.contentMessage.trim()) {
-      this.error = 'Escribe un mensaje antes de guardar la plantilla.';
-      return;
-    }
-    this.newTemplateName = this.selectedTemplate?.name ?? '';
+    this.newTemplateName = '';
+    this.newTemplateBody = '';
+    this.showEditTemplateForm = false;
     this.showSaveTemplateForm = true;
+    this.error = null;
   }
 
   cancelSaveTemplateForm(): void {
     this.showSaveTemplateForm = false;
     this.newTemplateName = '';
+    this.newTemplateBody = '';
+  }
+
+  openEditTemplateForm(): void {
+    const template = this.selectedTemplate;
+    if (!template) {
+      return;
+    }
+    this.showSaveTemplateForm = false;
+    this.newTemplateName = template.name;
+    this.newTemplateBody = template.body;
+    this.showEditTemplateForm = true;
+    this.error = null;
+  }
+
+  cancelEditTemplateForm(): void {
+    this.showEditTemplateForm = false;
+    this.newTemplateName = '';
+    this.newTemplateBody = '';
+  }
+
+  private validateTemplateBody(body: string): string | null {
+    const trimmed = body.trim();
+    if (!trimmed) {
+      return 'El texto de la plantilla no puede estar vacío.';
+    }
+    if (trimmed.length > WHATSAPP_UTILITY_CONTENT_MESSAGE_MAX) {
+      return `El mensaje admite como máximo ${WHATSAPP_UTILITY_CONTENT_MESSAGE_MAX} caracteres (plantilla utility de Meta).`;
+    }
+    if (/[\n\r\t]/.test(body)) {
+      return 'No uses saltos de línea ni tabuladores; escribe un solo párrafo breve.';
+    }
+    return null;
   }
 
   saveNewTemplate(): void {
     const name = this.newTemplateName.trim();
-    const body = this.contentMessage.trim();
+    const body = this.newTemplateBody.trim();
     if (!name || !body) {
       this.error = 'Nombre y mensaje son obligatorios para la plantilla.';
+      return;
+    }
+    const bodyError = this.validateTemplateBody(body);
+    if (bodyError) {
+      this.error = bodyError;
       return;
     }
 
@@ -336,15 +373,21 @@ export class WhatsappNotificadorComponent implements OnInit, OnDestroy {
     if (!template) {
       return;
     }
-    const body = this.contentMessage.trim();
+    const name = this.newTemplateName.trim() || template.name;
+    const body = this.newTemplateBody.trim();
     if (!body) {
       this.error = 'El mensaje no puede estar vacío.';
+      return;
+    }
+    const bodyError = this.validateTemplateBody(body);
+    if (bodyError) {
+      this.error = bodyError;
       return;
     }
 
     this.savingTemplate = true;
     this.contentTemplates
-      .update(template.id, { name: template.name, body })
+      .update(template.id, { name, body })
       .pipe(
         finalize(() => (this.savingTemplate = false)),
         takeUntil(this.destroy$),
@@ -354,6 +397,9 @@ export class WhatsappNotificadorComponent implements OnInit, OnDestroy {
           this.templates = this.templates.map((t) =>
             t.id === updated.id ? updated : t,
           );
+          this.showEditTemplateForm = false;
+          this.newTemplateName = '';
+          this.newTemplateBody = '';
           this.showModal('Plantilla actualizada.', false, true);
         },
         error: (err) => {
@@ -426,7 +472,7 @@ export class WhatsappNotificadorComponent implements OnInit, OnDestroy {
     }
 
     const recipients = this.validRecipients;
-    const contentMessage = this.contentMessage.trim();
+    const contentMessage = this.selectedTemplateBody;
     this.sending = true;
     this.error = null;
     this.currentJob = null;
@@ -546,7 +592,6 @@ export class WhatsappNotificadorComponent implements OnInit, OnDestroy {
     this.batchId = crypto.randomUUID();
     this.resumedCampaign = false;
     this.contact = '';
-    this.contentMessage = '';
     this.selectedRecipients = [];
     this.selectorResetTrigger++;
     this.validation = null;
@@ -556,6 +601,9 @@ export class WhatsappNotificadorComponent implements OnInit, OnDestroy {
     this.selectedTemplateId = null;
     this.error = null;
     this.showSaveTemplateForm = false;
+    this.showEditTemplateForm = false;
+    this.newTemplateName = '';
+    this.newTemplateBody = '';
     this.refreshGateStatus();
   }
 

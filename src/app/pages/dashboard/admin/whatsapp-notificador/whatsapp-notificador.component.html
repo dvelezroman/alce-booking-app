@@ -61,10 +61,11 @@
           </p>
         </li>
         <li>
-          <strong>Redacta el mensaje</strong>
+          <strong>Elige una plantilla</strong>
           <p>
-            Escribe el texto o elige una plantilla guardada. Con un solo destinatario puedes
-            personalizar el nombre que verá en la plantilla (variable «contact»).
+            Solo se pueden enviar <strong>plantillas guardadas</strong> (texto breve, máx.
+            {{ contentMessageMaxLength }} caracteres, tipo utility de Meta). Con un solo
+            destinatario puedes ajustar el nombre en la variable «contact».
           </p>
         </li>
         <li>
@@ -162,8 +163,10 @@
       <header class="wa-card__head">
         <span class="wa-card__step">2</span>
         <div>
-          <h2 class="wa-card__title">Mensaje</h2>
-          <p class="wa-card__desc">Texto que recibirán en la plantilla de WhatsApp.</p>
+          <h2 class="wa-card__title">Plantilla</h2>
+          <p class="wa-card__desc">
+            Selecciona una plantilla aprobada. No se permiten mensajes libres al enviar.
+          </p>
         </div>
       </header>
 
@@ -193,8 +196,9 @@
               (ngModelChange)="onTemplateSelect($event)"
               name="templateSelect"
               [disabled]="loadingTemplates"
+              required
             >
-              <option [ngValue]="null">Escribir mensaje manualmente</option>
+              <option [ngValue]="null" disabled>Seleccione una plantilla…</option>
               <option *ngFor="let t of templates" [ngValue]="t.id">{{ t.name }}</option>
             </select>
           </div>
@@ -208,10 +212,10 @@
               type="button"
               class="wa-btn wa-btn--soft"
               [disabled]="!selectedTemplate || savingTemplate"
-              (click)="updateSelectedTemplate()"
+              (click)="openEditTemplateForm()"
             >
-              <i class="fas fa-save" aria-hidden="true"></i>
-              Actualizar
+              <i class="fas fa-pen" aria-hidden="true"></i>
+              Editar plantilla
             </button>
             <button
               type="button"
@@ -235,6 +239,19 @@
                 placeholder="Ej. Clase confirmada"
               />
             </label>
+            <label class="wa-field">
+              <span class="wa-field__label">Texto (máx. {{ contentMessageMaxLength }} caracteres)</span>
+              <span class="wa-field__hint">Un solo párrafo, sin saltos de línea — compatible con plantilla utility de Meta.</span>
+              <textarea
+                class="wa-textarea"
+                [(ngModel)]="newTemplateBody"
+                name="newTemplateBody"
+                rows="4"
+                [attr.maxlength]="contentMessageMaxLength"
+                placeholder="Ej. Tu clase de nivelación está confirmada el martes a las 10:00. Te esperamos en recepción."
+              ></textarea>
+              <span class="wa-field__meta">{{ newTemplateBody.length }} / {{ contentMessageMaxLength }}</span>
+            </label>
             <div class="wa-templates__actions">
               <button
                 type="button"
@@ -249,20 +266,54 @@
               </button>
             </div>
           </div>
+
+          <div *ngIf="showEditTemplateForm && selectedTemplate" class="wa-templates__new">
+            <label class="wa-field">
+              <span class="wa-field__label">Nombre de la plantilla</span>
+              <input
+                type="text"
+                class="wa-input"
+                [(ngModel)]="newTemplateName"
+                name="editTemplateName"
+              />
+            </label>
+            <label class="wa-field">
+              <span class="wa-field__label">Texto (máx. {{ contentMessageMaxLength }} caracteres)</span>
+              <textarea
+                class="wa-textarea"
+                [(ngModel)]="newTemplateBody"
+                name="editTemplateBody"
+                rows="4"
+                [attr.maxlength]="contentMessageMaxLength"
+              ></textarea>
+              <span class="wa-field__meta">{{ newTemplateBody.length }} / {{ contentMessageMaxLength }}</span>
+            </label>
+            <div class="wa-templates__actions">
+              <button
+                type="button"
+                class="wa-btn wa-btn--primary wa-btn--sm"
+                [disabled]="savingTemplate"
+                (click)="updateSelectedTemplate()"
+              >
+                {{ savingTemplate ? 'Guardando…' : 'Guardar cambios' }}
+              </button>
+              <button type="button" class="wa-btn wa-btn--ghost wa-btn--sm" (click)="cancelEditTemplateForm()">
+                Cancelar
+              </button>
+            </div>
+          </div>
         </div>
 
-        <label class="wa-field">
-          <span class="wa-field__label">Contenido del mensaje</span>
-          <textarea
-            class="wa-textarea"
-            [(ngModel)]="contentMessage"
-            name="contentMessage"
-            rows="5"
-            placeholder="Ej. Tu clase de nivelación está confirmada para el martes a las 10:00. Te esperamos en recepción."
-            (ngModelChange)="onContentMessageChange()"
-          ></textarea>
-          <span class="wa-field__meta">{{ contentMessage.length }} caracteres</span>
-        </label>
+        <div *ngIf="selectedTemplate" class="wa-field">
+          <span class="wa-field__label">Vista previa del envío</span>
+          <p class="wa-template-preview">{{ selectedTemplateBody }}</p>
+          <span class="wa-field__meta">{{ selectedTemplateBody.length }} / {{ contentMessageMaxLength }} caracteres</span>
+        </div>
+
+        <p *ngIf="!selectedTemplate && !loadingTemplates" class="wa-action-hint">
+          <i class="fas fa-info-circle" aria-hidden="true"></i>
+          Crea o selecciona una plantilla para habilitar el envío.
+        </p>
       </div>
     </article>
 

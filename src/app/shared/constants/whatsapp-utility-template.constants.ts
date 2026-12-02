@@ -1,0 +1,2 @@
+/** Debe coincidir con `WHATSAPP_UTILITY_CONTENT_MESSAGE_MAX` en alce-api. */
+export const WHATSAPP_UTILITY_CONTENT_MESSAGE_MAX = 900;
