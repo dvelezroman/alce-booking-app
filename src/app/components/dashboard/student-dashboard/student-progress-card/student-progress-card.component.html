@@ -236,7 +236,10 @@
           </span>
 
           <span class="progress-card__stat-content">
-            <span class="progress-card__stat-label">
+            <span
+              class="progress-card__stat-label"
+              [attr.title]="classMetricHelp.attendedTotal"
+            >
               Clases tomadas
             </span>
 
@@ -244,8 +247,11 @@
               {{ totalClasses }}
             </strong>
 
-            <span class="progress-card__stat-caption">
-              En total
+            <span
+              class="progress-card__stat-caption"
+              [attr.title]="classMetricHelp.attendedTotal"
+            >
+              Con asistencia confirmada
             </span>
           </span>
 
@@ -267,7 +273,10 @@
           </span>
 
           <span class="progress-card__stat-content">
-            <span class="progress-card__stat-label">
+            <span
+              class="progress-card__stat-label"
+              [attr.title]="classMetricHelp.streak"
+            >
               Racha de estudio
             </span>
 
@@ -276,8 +285,18 @@
               {{ studyStreak === 1 ? 'día' : 'días' }}
             </strong>
 
-            <span class="progress-card__stat-caption">
+            <span
+              class="progress-card__stat-caption"
+              [attr.title]="classMetricHelp.streak"
+            >
               {{ streakMessage }}
+            </span>
+
+            <span
+              class="progress-card__stat-caption progress-card__stat-caption--muted"
+              *ngIf="streakRecordCaption"
+            >
+              {{ streakRecordCaption }}
             </span>
           </span>
 
@@ -336,6 +355,20 @@
         </div>
 
       </div>
+
+      <p
+        class="progress-card__activity-hint"
+        *ngIf="showRecentActivitySummary"
+        [attr.title]="classMetricHelp.recent"
+      >
+        {{ recentActivitySummary }}
+      </p>
+
+      <p class="progress-card__glossary">
+        <strong>Cancelada:</strong> la anulaste antes de la clase.
+        <strong>No asistida:</strong> tenías clase y no asististe.
+        Son conceptos distintos.
+      </p>
 
     </div>
   </ng-container>

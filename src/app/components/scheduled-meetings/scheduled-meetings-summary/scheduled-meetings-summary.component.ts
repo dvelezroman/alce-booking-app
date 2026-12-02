@@ -5,12 +5,17 @@ import {
   Input,
 } from '@angular/core'
 import { MeetingDTO } from '../../../services/dtos/booking.dto'
+import {
+  isMeetingCancelled,
+  isMeetingStudentAbsent,
+} from '../../../utils/student-study-streak.util'
 
 interface SummaryItem {
   label: string
   value: number
   icon: string
-  variant: 'upcoming' | 'completed' | 'cancelled' | 'total'
+  variant: 'upcoming' | 'completed' | 'absent' | 'cancelled' | 'total'
+  hint?: string
 }
 
 @Component({
@@ -41,12 +46,21 @@ export class ScheduledMeetingsSummaryComponent {
         value: this.completedMeetings,
         icon: 'check_circle',
         variant: 'completed',
+        hint: 'Con asistencia confirmada por tu instructor.',
       },
       {
-        label: 'Clases canceladas',
+        label: 'No asistidas',
+        value: this.absentMeetings,
+        icon: 'person_off',
+        variant: 'absent',
+        hint: 'Clase pasada sin asistencia registrada.',
+      },
+      {
+        label: 'Canceladas',
         value: this.cancelledMeetings,
         icon: 'cancel',
         variant: 'cancelled',
+        hint: 'Clases que cancelaste antes de tomarlas.',
       },
       {
         label: 'Total de clases',
@@ -69,23 +83,13 @@ export class ScheduledMeetingsSummaryComponent {
 
   get absentMeetings(): number {
     return this.meetings.filter((meeting) => {
-      return (
-        meeting.present === false &&
-        Boolean(meeting.markAssistanceAt)
-      )
+      return isMeetingStudentAbsent(meeting)
     }).length
   }
 
   get cancelledMeetings(): number {
     return this.meetings.filter((meeting) => {
-      const status = this.normalizeStatus(
-        meeting.status
-      )
-
-      return [
-        'CANCELLED',
-        'CANCELED',
-      ].includes(status)
+      return isMeetingCancelled(meeting)
     }).length
   }
 
@@ -96,14 +100,13 @@ export class ScheduledMeetingsSummaryComponent {
       const meetingDate =
         this.getMeetingTimestamp(meeting)
 
-      const status = this.normalizeStatus(
-        meeting.status
-      )
+      if (isMeetingCancelled(meeting)) {
+        return false
+      }
 
       return (
         meetingDate >= now &&
-        meeting.present !== true &&
-        !['CANCELLED', 'CANCELED'].includes(status)
+        meeting.present !== true
       )
     }).length
   }
@@ -120,32 +123,5 @@ export class ScheduledMeetingsSummaryComponent {
     return Number.isNaN(timestamp)
       ? 0
       : timestamp
-  }
-
-  private normalizeStatus(
-    status: unknown
-  ): string {
-    return String(status ?? '')
-      .trim()
-      .toUpperCase()
-  }
-
-  private isCompletedStatus(
-    status: string
-  ): boolean {
-    return [
-      'COMPLETED',
-      'FINISHED',
-      'DONE',
-    ].includes(status)
-  }
-
-  private isCancelledStatus(
-    status: string
-  ): boolean {
-    return [
-      'CANCELLED',
-      'CANCELED',
-    ].includes(status)
   }
 }

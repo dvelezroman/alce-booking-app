@@ -242,7 +242,7 @@ export class StudentDashboardComponent implements OnInit, OnChanges, OnDestroy {
     );
 
     const recentFrom = new Date(today);
-    recentFrom.setDate(today.getDate() - 14);
+    recentFrom.setDate(today.getDate() - 30);
 
     forkJoin({
       scheduleWindow: this.bookingService.searchMeetings({

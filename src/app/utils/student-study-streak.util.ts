@@ -376,3 +376,92 @@ export function getStudyStreakDayAriaLabel(
       return `${day.label}: sin clase`;
   }
 }
+
+export const STUDENT_ACTIVITY_WINDOW_DAYS = 30;
+
+export const STUDENT_CLASS_METRIC_HELP = {
+  attendedTotal:
+    'Clases en las que tu instructor confirmó asistencia.',
+  streak:
+    'Días seguidos con al menos una clase asistida. Los domingos no suman ni cortan la racha.',
+  recent:
+    'Resumen de los últimos 30 días calendario (hasta hoy).',
+} as const;
+
+export function isMeetingCancelled(meeting: MeetingDTO): boolean {
+  return isCancelledStatus(meeting.status);
+}
+
+export function isMeetingStudentAbsent(
+  meeting: MeetingDTO,
+  now: Date = new Date(),
+): boolean {
+  if (isMeetingCancelled(meeting)) {
+    return false;
+  }
+
+  if (meeting.present === true) {
+    return false;
+  }
+
+  return isMeetingInPast(meeting, now);
+}
+
+export type StudentRecentActivitySummary = {
+  windowDays: number;
+  cancelled: number;
+  absent: number;
+};
+
+function isMeetingWithinDateWindow(
+  meeting: MeetingDTO,
+  windowStart: Date,
+  windowEnd: Date,
+): boolean {
+  const meetingDate = getMeetingLocalDate(meeting);
+
+  if (!meetingDate) {
+    return false;
+  }
+
+  return (
+    meetingDate.getTime() >= windowStart.getTime() &&
+    meetingDate.getTime() <= windowEnd.getTime()
+  );
+}
+
+export function summarizeRecentStudentActivity(
+  meetings: MeetingDTO[],
+  windowDays = STUDENT_ACTIVITY_WINDOW_DAYS,
+  now: Date = new Date(),
+): StudentRecentActivitySummary {
+  const windowEnd = startOfDay(now);
+  const windowStart = new Date(windowEnd);
+  windowStart.setDate(windowEnd.getDate() - windowDays);
+
+  let cancelled = 0;
+  let absent = 0;
+
+  for (const meeting of meetings) {
+    if (
+      !isMeetingWithinDateWindow(
+        meeting,
+        windowStart,
+        windowEnd,
+      )
+    ) {
+      continue;
+    }
+
+    if (isMeetingCancelled(meeting)) {
+      cancelled += 1;
+      continue;
+    }
+
+    if (isMeetingStudentAbsent(meeting, now)) {
+      absent += 1;
+    }
+  }
+
+  return { windowDays, cancelled, absent };
+}

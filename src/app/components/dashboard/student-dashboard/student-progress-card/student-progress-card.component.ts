@@ -25,10 +25,16 @@ import {
 } from '../../../../utils/student-meeting-access.util';
 import { formatMeetingUrlForOpen } from '../../../../utils/meeting-url.util';
 import {
+  buildStudyMotivationalMessage,
+  computeBestStudyStreak,
   computeCurrentStudyStreak,
-  getMeetingLocalDate,
-  startOfDay,
+  countAttendedDaysThisWeek,
   formatStudyStreakDateKey,
+  getMeetingLocalDate,
+  getNextStreakMilestone,
+  startOfDay,
+  STUDENT_CLASS_METRIC_HELP,
+  summarizeRecentStudentActivity,
 } from '../../../../utils/student-study-streak.util';
 
 
@@ -468,11 +474,39 @@ export class StudentProgressCardComponent {
      TOTAL CLASSES
   ========================= */
 
+  readonly classMetricHelp = STUDENT_CLASS_METRIC_HELP;
+
   get totalClasses(): number {
     return this.meetings.filter(
       (meeting) =>
         meeting.present === true
     ).length;
+  }
+
+  get classesThisWeek(): number {
+    return countAttendedDaysThisWeek(this.meetings);
+  }
+
+  get recentActivitySummary(): string {
+    const summary = summarizeRecentStudentActivity(
+      this.meetings,
+    );
+
+    return (
+      `Últimos ${summary.windowDays} días: ` +
+      `${summary.absent} no asistida` +
+      `${summary.absent === 1 ? '' : 's'} · ` +
+      `${summary.cancelled} cancelada` +
+      `${summary.cancelled === 1 ? '' : 's'}`
+    );
+  }
+
+  get showRecentActivitySummary(): boolean {
+    const summary = summarizeRecentStudentActivity(
+      this.meetings,
+    );
+
+    return summary.absent > 0 || summary.cancelled > 0;
   }
 
 
@@ -538,33 +572,24 @@ export class StudentProgressCardComponent {
     return computeCurrentStudyStreak(this.meetings);
   }
 
+  get bestStreak(): number {
+    return computeBestStudyStreak(this.meetings);
+  }
 
   get streakMessage(): string {
-    if (
-      this.studyStreak === 0
-    ) {
-      return '¡Empieza hoy!';
+    return buildStudyMotivationalMessage(
+      this.studyStreak,
+      this.classesThisWeek,
+      getNextStreakMilestone(this.studyStreak),
+    );
+  }
+
+  get streakRecordCaption(): string | null {
+    if (this.bestStreak <= this.studyStreak) {
+      return null;
     }
 
-    if (
-      this.studyStreak === 1
-    ) {
-      return '¡Buen comienzo!';
-    }
-
-    if (
-      this.studyStreak < 7
-    ) {
-      return '¡Sigue así!';
-    }
-
-    if (
-      this.studyStreak < 15
-    ) {
-      return '¡Excelente!';
-    }
-
-    return '¡Imparable!';
+    return `Tu récord: ${this.bestStreak} días`;
   }
 
 

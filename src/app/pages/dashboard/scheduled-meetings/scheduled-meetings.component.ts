@@ -8,10 +8,7 @@ import { ScheduledMeetingsSummaryComponent } from '../../../components/scheduled
 import { ScheduledMeetingsFiltersComponent } from '../../../components/scheduled-meetings/scheduled-meetings-filters/scheduled-meetings-filters.component'
 
 import { BookingService } from '../../../services/booking.service'
-import {
-  MeetingDTO,
-  MeetingStatusEnum,
-} from '../../../services/dtos/booking.dto'
+import { MeetingDTO } from '../../../services/dtos/booking.dto'
 import { UserDto, UserRole } from '../../../services/dtos/user.dto'
 import { selectUserData } from '../../../store/user.selector'
 import { ScheduledMeetingsListComponent } from '../../../components/scheduled-meetings/scheduled-meetings-list/scheduled-meetings-list.component'
@@ -115,14 +112,28 @@ export class ScheduledMeetingsComponent implements OnInit, OnDestroy {
       })
   }
 
+  private formatDateForMeetingsRequest(date: Date): string {
+    const year = date.getFullYear()
+    const month = String(date.getMonth() + 1).padStart(2, '0')
+    const day = String(date.getDate()).padStart(2, '0')
+    return `${year}-${month}-${day}`
+  }
+
   private loadMeetings(studentId: number): void {
     this.isLoadingMeetings = true
+
+    const today = new Date()
+    const fromDate = new Date(today)
+    fromDate.setFullYear(today.getFullYear() - 1)
+    const toDate = new Date(today)
+    toDate.setDate(today.getDate() + 30)
 
     this.bookingService
       .searchMeetings({
         studentId,
+        from: this.formatDateForMeetingsRequest(fromDate),
+        to: this.formatDateForMeetingsRequest(toDate),
         assigned: undefined,
-        status: MeetingStatusEnum.ACTIVE,
       })
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
