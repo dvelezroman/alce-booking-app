@@ -705,14 +705,30 @@ export class StudentProgressCardComponent {
       return null;
     }
 
-    const parsedDate =
-      new Date(rawDate);
+    if (rawDate instanceof Date) {
+      return this.startOfDay(rawDate);
+    }
 
-    return Number.isNaN(
-      parsedDate.getTime()
-    )
+    const dateText = String(rawDate);
+    const datePart = dateText.split('T')[0];
+
+    const [
+      year,
+      month,
+      day,
+    ] = datePart
+      .split('-')
+      .map(Number);
+
+    if (year && month && day) {
+      return new Date(year, month - 1, day);
+    }
+
+    const parsedDate = new Date(rawDate);
+
+    return Number.isNaN(parsedDate.getTime())
       ? null
-      : parsedDate;
+      : this.startOfDay(parsedDate);
   }
 
 

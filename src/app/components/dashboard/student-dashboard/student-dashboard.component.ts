@@ -42,7 +42,7 @@ import { StudentClassification } from '../../../services/dtos/student.dto';
 import { AnnouncementService } from '../../../services/announcement.service';
 import { MeetingDTO, MeetingStatusEnum } from '../../../services/dtos/booking.dto';
 import { BookingService } from '../../../services/booking.service';
-import { Subject, takeUntil } from 'rxjs';
+import { forkJoin, Subject, takeUntil } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { StudentProgressCardComponent } from './student-progress-card/student-progress-card.component';
 import { StudentImportantNoticesComponent } from "./student-important-notices/student-important-notices.component";
@@ -223,6 +223,9 @@ export class StudentDashboardComponent implements OnInit, OnChanges, OnDestroy {
     return `${year}-${month}-${day}`;
   }
 
+  /** Lookback for attendance stats ("Clases tomadas", racha). */
+  private static readonly ATTENDANCE_LOOKBACK_YEARS = 5;
+
   private loadMeetings(studentId: number): void {
     this.isLoadingMeetings = true;
 
@@ -232,29 +235,65 @@ export class StudentDashboardComponent implements OnInit, OnChanges, OnDestroy {
     const toDate = new Date(today);
     toDate.setDate(today.getDate() + 15);
 
-    this.bookingService
-      .searchMeetings({
+    const attendanceFrom = new Date(today);
+    attendanceFrom.setFullYear(
+      today.getFullYear() -
+        StudentDashboardComponent.ATTENDANCE_LOOKBACK_YEARS
+    );
+
+    forkJoin({
+      scheduleWindow: this.bookingService.searchMeetings({
         studentId,
         from: this.formatDateForMeetingsRequest(fromDate),
         to: this.formatDateForMeetingsRequest(toDate),
         assigned: undefined,
         status: MeetingStatusEnum.ACTIVE,
-      })
-      .subscribe({
-        next: (meetings: MeetingDTO[]) => {
-          this.meetings = meetings;
-          this.isLoadingMeetings = false;
-        },
-        error: (error) => {
-          console.error(
-            'Error obteniendo las clases del estudiante:',
-            error
-          );
+      }),
+      attendedHistory: this.bookingService.searchMeetings({
+        studentId,
+        from: this.formatDateForMeetingsRequest(attendanceFrom),
+        to: this.formatDateForMeetingsRequest(today),
+        assigned: undefined,
+        present: 'true',
+      }),
+    }).subscribe({
+      next: ({ scheduleWindow, attendedHistory }) => {
+        this.meetings = this.mergeMeetingsById(
+          scheduleWindow,
+          attendedHistory
+        );
+        this.isLoadingMeetings = false;
+      },
+      error: (error) => {
+        console.error(
+          'Error obteniendo las clases del estudiante:',
+          error
+        );
 
-          this.meetings = [];
-          this.isLoadingMeetings = false;
-        },
-      });
+        this.meetings = [];
+        this.isLoadingMeetings = false;
+      },
+    });
+  }
+
+  private mergeMeetingsById(
+    ...meetingLists: MeetingDTO[][]
+  ): MeetingDTO[] {
+    const byId = new Map<number, MeetingDTO>();
+    const withoutId: MeetingDTO[] = [];
+
+    for (const list of meetingLists) {
+      for (const meeting of list) {
+        if (meeting.id != null) {
+          byId.set(meeting.id, meeting);
+          continue;
+        }
+
+        withoutId.push(meeting);
+      }
+    }
+
+    return [...byId.values(), ...withoutId];
   }
 
   private loadPendingClassEvaluations(): void {
