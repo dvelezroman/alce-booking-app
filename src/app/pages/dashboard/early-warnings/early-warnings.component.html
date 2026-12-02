@@ -352,7 +352,9 @@
       <tbody>
         <tr
           *ngFor="let row of list.items; trackBy: trackByStudentId"
+          [class]="rowCriticalityClass(row)"
           [class.early-warnings__row--new]="row.isNewAlert"
+          [attr.title]="rowCriticalityTitle(row)"
         >
           <td class="early-warnings__col-select">
             <input

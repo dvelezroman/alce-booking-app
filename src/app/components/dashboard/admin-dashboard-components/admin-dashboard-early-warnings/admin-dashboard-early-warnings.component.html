@@ -51,7 +51,11 @@
     *ngIf="!loading && summary && summary.top.length > 0"
     class="admin-dashboard-early-warnings__list"
   >
-    <li *ngFor="let row of summary.top; trackBy: trackByStudentId">
+    <li
+      *ngFor="let row of summary.top; trackBy: trackByStudentId"
+      [class]="rowCriticalityClass(row)"
+      [attr.title]="rowCriticalityTitle(row)"
+    >
       <div>
         <strong>{{ fullName(row) }}</strong>
         <small>Etapa {{ row.stageNumber || '—' }}</small>

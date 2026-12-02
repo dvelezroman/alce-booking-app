@@ -6,6 +6,11 @@ import {
   EarlyWarningRowDto,
   EarlyWarningSummaryDto,
 } from '../../../../services/dtos/early-warnings.dto';
+import {
+  computeEarlyWarningCriticality,
+  earlyWarningCriticalityLabel,
+  earlyWarningCriticalityRowClass,
+} from '../../../../utils/early-warning-criticality.util';
 
 @Component({
   selector: 'app-admin-dashboard-early-warnings',
@@ -44,5 +49,15 @@ export class AdminDashboardEarlyWarningsComponent implements OnInit {
 
   trackByStudentId(_index: number, row: EarlyWarningRowDto): number {
     return row.studentId;
+  }
+
+  rowCriticalityClass(row: EarlyWarningRowDto): string {
+    const level = computeEarlyWarningCriticality(row);
+    return earlyWarningCriticalityRowClass(level, 'admin-dashboard-early-warnings');
+  }
+
+  rowCriticalityTitle(row: EarlyWarningRowDto): string {
+    const level = computeEarlyWarningCriticality(row);
+    return earlyWarningCriticalityLabel(level);
   }
 }

@@ -21,6 +21,11 @@ import {
   StageTenureStintDto,
 } from '../../../services/dtos/early-warnings.dto';
 import { Stage } from '../../../services/dtos/student.dto';
+import {
+  computeEarlyWarningCriticality,
+  earlyWarningCriticalityLabel,
+  earlyWarningCriticalityRowClass,
+} from '../../../utils/early-warning-criticality.util';
 
 @Component({
   selector: 'app-early-warnings',
@@ -386,6 +391,16 @@ export class EarlyWarningsComponent implements OnInit {
 
   trackByStudentId(_index: number, row: EarlyWarningRowDto): number {
     return row.studentId;
+  }
+
+  rowCriticalityClass(row: EarlyWarningRowDto): string {
+    const level = computeEarlyWarningCriticality(row);
+    return earlyWarningCriticalityRowClass(level, 'early-warnings');
+  }
+
+  rowCriticalityTitle(row: EarlyWarningRowDto): string {
+    const level = computeEarlyWarningCriticality(row);
+    return earlyWarningCriticalityLabel(level);
   }
 
   followUpDone(row: EarlyWarningRowDto): boolean {
