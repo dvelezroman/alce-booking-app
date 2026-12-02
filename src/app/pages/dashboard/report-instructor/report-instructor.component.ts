@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DateTime } from 'luxon';
 
 import { InstructorAttendanceDto } from '../../../services/dtos/booking.dto';
 import { MeetingThemeDto } from '../../../services/dtos/meeting-theme.dto';
@@ -86,12 +87,16 @@ export class ReportInstructorComponent implements OnInit {
 
   filter = {
     instructorName: '',
-    from: new Date().toISOString().substring(0, 10),
+    from: '',
     to: '',
     present: 'true',
   };
 
   showDropdown: boolean = false;
+
+  datePreset: 'today' | 'yesterday' | 'custom' = 'today';
+
+  instructorScope: 'all' | 'specific' = 'all';
 
   constructor(
     private usersService: UsersService,
@@ -100,6 +105,7 @@ export class ReportInstructorComponent implements OnInit {
 
   ngOnInit() {
     this.loadInstructors();
+    this.applyDatePreset('today', false);
   }
 
   filterInstructors() {
@@ -118,7 +124,72 @@ export class ReportInstructorComponent implements OnInit {
   selectInstructor(user: UserDto) {
     this.filter.instructorName = `${user.firstName} ${user.lastName}`;
     this.selectedInstructorId = user.instructor?.id;
+    this.instructorScope = 'specific';
     this.showDropdown = false;
+    this.isNameFieldInvalid = false;
+
+    if (
+      this.activeView === 'main' &&
+      this.filter.from &&
+      this.filter.to
+    ) {
+      this.searchInstructorAttendance();
+    }
+  }
+
+  selectAllInstructors(): void {
+    this.instructorScope = 'all';
+    this.filter.instructorName = '';
+    this.selectedInstructorId = undefined;
+    this.selectedInstructorDetail = null;
+    this.filteredInstructors = [];
+    this.showDropdown = false;
+    this.isNameFieldInvalid = false;
+    this.periodPerformance = null;
+    this.periodPerformanceError = '';
+
+    if (
+      this.activeView === 'main' &&
+      this.filter.from &&
+      this.filter.to
+    ) {
+      this.searchInstructorAttendance();
+    }
+  }
+
+  applyDatePreset(
+    preset: 'today' | 'yesterday',
+    triggerSearch = true,
+  ): void {
+    this.datePreset = preset;
+    const date =
+      preset === 'today'
+        ? this.localDateString(0)
+        : this.localDateString(1);
+
+    this.filter.from = date;
+    this.filter.to = date;
+    this.showFromError = false;
+    this.showToError = false;
+
+    if (triggerSearch && this.activeView === 'main') {
+      this.searchInstructorAttendance();
+      return;
+    }
+
+    if (
+      triggerSearch &&
+      (this.activeView === 'summary' || this.activeView === 'summaryByDay') &&
+      this.instructorScope === 'specific' &&
+      this.selectedInstructorId
+    ) {
+      this.loadInstructorDailySummary();
+      this.loadPeriodPerformanceIfReady();
+    }
+  }
+
+  onCustomDateRange(): void {
+    this.datePreset = 'custom';
   }
 
   hideDropdown() {
@@ -424,7 +495,18 @@ export class ReportInstructorComponent implements OnInit {
 
   onInstructorInputChange(): void {
     this.filterInstructors();
-    this.isNameFieldInvalid = !this.filter.instructorName?.trim();
+
+    const hasName = !!this.filter.instructorName?.trim();
+    if (hasName) {
+      this.instructorScope = 'specific';
+    }
+
+    if (this.activeView === 'main') {
+      this.isNameFieldInvalid = false;
+      return;
+    }
+
+    this.isNameFieldInvalid = !hasName || !this.selectedInstructorId;
   }
 
   isGroupedMeetingsEmpty(): boolean {
@@ -501,10 +583,51 @@ export class ReportInstructorComponent implements OnInit {
       return [];
     }
 
+    let instructors =
+      this.groupedMeetingsByDate[this.currentDate] || [];
+
+    if (
+      this.instructorScope === 'specific' &&
+      this.selectedInstructorId
+    ) {
+      instructors = instructors.filter((row) =>
+        this.matchesSelectedInstructor(row),
+      );
+    }
+
+    return instructors;
+  }
+
+  private matchesSelectedInstructor(
+    row: InstructorGroupedData,
+  ): boolean {
+    const userId = row.user?.id;
+    const matchByUser = this.instructors.find((u) => u.id === userId);
+    if (matchByUser?.instructor?.id === this.selectedInstructorId) {
+      return true;
+    }
+
+    const selected = this.instructors.find(
+      (u) => u.instructor?.id === this.selectedInstructorId,
+    );
+    if (!selected) {
+      return false;
+    }
+
+    const rowFirst = row.user.firstName?.trim().toLowerCase() ?? '';
+    const rowLast = row.user.lastName?.trim().toLowerCase() ?? '';
+    const selFirst = selected.firstName?.trim().toLowerCase() ?? '';
+    const selLast = selected.lastName?.trim().toLowerCase() ?? '';
+
+    return rowFirst === selFirst && rowLast === selLast;
+  }
+
+  private localDateString(daysAgo: number): string {
     return (
-      this.groupedMeetingsByDate[
-        this.currentDate
-      ] || []
+      DateTime.now()
+        .setZone('America/Guayaquil')
+        .minus({ days: daysAgo })
+        .toISODate() ?? ''
     );
   }
 

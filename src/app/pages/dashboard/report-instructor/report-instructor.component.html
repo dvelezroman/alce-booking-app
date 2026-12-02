@@ -26,10 +26,15 @@
           [showFromError]="showFromError"
           [showToError]="showToError"
           [isMainView]="activeView === 'main'"
+          [datePreset]="datePreset"
+          [instructorScope]="instructorScope"
           (instructorInputChange)="onInstructorInputChange()"
           (instructorSelected)="selectInstructor($event)"
           (dropdownHidden)="hideDropdown()"
-          (searchRequested)="handleSearchRequested()">
+          (searchRequested)="handleSearchRequested()"
+          (datePresetSelected)="applyDatePreset($event)"
+          (allInstructorsSelected)="selectAllInstructors()"
+          (customDateRangeSelected)="onCustomDateRange()">
         </app-report-instructor-filters>
 
       </aside>

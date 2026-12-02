@@ -35,11 +35,28 @@
       Instructor
     </label>
 
+    <div
+      class="report-instructor-filters__chips"
+      role="group"
+      aria-label="Alcance de instructor"
+    >
+      <button
+        type="button"
+        class="report-instructor-filters__chip"
+        [class.report-instructor-filters__chip--active]="
+          instructorScope === 'all'
+        "
+        (click)="onSelectAllInstructors()"
+      >
+        Todos los instructores
+      </button>
+    </div>
+
     <span
-      *ngIf="isMainView"
+      *ngIf="isMainView && instructorScope === 'all'"
       class="report-instructor-filters__hint"
     >
-      La vista principal muestra todos los instructores según el rango de fechas.
+      Vista principal: todos los instructores del rango. Elige uno abajo para filtrar.
     </span>
 
     <div class="report-instructor-filters__autocomplete">
@@ -79,7 +96,7 @@
           id="report-instructor-name"
           type="text"
           class="report-instructor-filters__input"
-          placeholder="Buscar instructor..."
+          placeholder="Un instructor en particular..."
           autocomplete="off"
           [(ngModel)]="filter.instructorName"
           (ngModelChange)="onInstructorInputChange()"
@@ -150,6 +167,44 @@
   </div>
 
 
+  <!-- DATE PRESETS -->
+  <div class="report-instructor-filters__field">
+
+    <span class="report-instructor-filters__field-label">
+      Periodo rápido
+    </span>
+
+    <div
+      class="report-instructor-filters__chips"
+      role="group"
+      aria-label="Periodo rápido"
+    >
+      <button
+        type="button"
+        class="report-instructor-filters__chip"
+        [class.report-instructor-filters__chip--active]="
+          datePreset === 'today'
+        "
+        (click)="onDatePreset('today')"
+      >
+        Hoy
+      </button>
+
+      <button
+        type="button"
+        class="report-instructor-filters__chip"
+        [class.report-instructor-filters__chip--active]="
+          datePreset === 'yesterday'
+        "
+        (click)="onDatePreset('yesterday')"
+      >
+        Ayer
+      </button>
+    </div>
+
+  </div>
+
+
   <!-- FROM -->
   <div class="report-instructor-filters__field">
 
@@ -194,7 +249,8 @@
         id="report-instructor-from"
         type="date"
         class="report-instructor-filters__input"
-        [(ngModel)]="filter.from"/>
+        [(ngModel)]="filter.from"
+        (ngModelChange)="onCustomDateChange()"/>
 
     </div>
 
@@ -253,7 +309,8 @@
         id="report-instructor-to"
         type="date"
         class="report-instructor-filters__input"
-        [(ngModel)]="filter.to"/>
+        [(ngModel)]="filter.to"
+        (ngModelChange)="onCustomDateChange()"/>
 
     </div>
 
@@ -342,7 +399,7 @@
       </strong>
 
       <p>
-        Selecciona un instructor y un rango de fechas para consultar el detalle de sus clases y asistencia. Luego puedes revisar los diferentes resúmenes disponibles.
+        Usa <strong>Hoy</strong> o <strong>Ayer</strong> para consultar rápido. Elige <strong>Todos los instructores</strong> o busca uno. Los resúmenes diarios requieren un instructor.
       </p>
 
     </div>

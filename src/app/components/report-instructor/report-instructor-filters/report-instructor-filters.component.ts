@@ -57,6 +57,10 @@ export class ReportInstructorFiltersComponent {
   
   @Input() isMainView = false;
 
+  @Input() datePreset: 'today' | 'yesterday' | 'custom' = 'today';
+
+  @Input() instructorScope: 'all' | 'specific' = 'all';
+
   /* =========================
      OUTPUTS
   ========================= */
@@ -71,6 +75,15 @@ export class ReportInstructorFiltersComponent {
     new EventEmitter<void>();
 
   @Output() searchRequested =
+    new EventEmitter<void>();
+
+  @Output() datePresetSelected =
+    new EventEmitter<'today' | 'yesterday'>();
+
+  @Output() allInstructorsSelected =
+    new EventEmitter<void>();
+
+  @Output() customDateRangeSelected =
     new EventEmitter<void>();
 
 
@@ -96,6 +109,18 @@ export class ReportInstructorFiltersComponent {
 
   onSearch(): void {
     this.searchRequested.emit();
+  }
+
+  onDatePreset(preset: 'today' | 'yesterday'): void {
+    this.datePresetSelected.emit(preset);
+  }
+
+  onSelectAllInstructors(): void {
+    this.allInstructorsSelected.emit();
+  }
+
+  onCustomDateChange(): void {
+    this.customDateRangeSelected.emit();
   }
 
 
