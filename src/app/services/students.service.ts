@@ -3,7 +3,7 @@ import {HttpClient, HttpParams} from '@angular/common/http';
 import {Observable, Subject, take, takeUntil, tap, withLatestFrom} from 'rxjs';
 import {environment} from "../../environments/environment";
 import {Store} from "@ngrx/store";
-import {Mode, RegisterStudentDto, RegisterStudentResponseDto, Student, StudentSuspensionHistory} from "./dtos/student.dto";
+import {Mode, RegisterStudentDto, RegisterStudentResponseDto, Student, StudentMeetingStatsDto, StudentSuspensionHistory} from "./dtos/student.dto";
 import {setUserData} from "../store/user.action";
 import {UserDto} from "./dtos/user.dto";
 import {selectUserData} from "../store/user.selector";
@@ -65,6 +65,21 @@ export class StudentsService implements OnInit{
   // Find student by ID
   findStudentById(id: number): Observable<Student> {
     return this.http.get<Student>(`${this.apiUrl}/find/${id}`);
+  }
+
+  getMeetingStats(
+    studentId: number,
+    attendanceLookbackYears = 5,
+  ): Observable<StudentMeetingStatsDto> {
+    const params = new HttpParams().set(
+      'attendanceLookbackYears',
+      String(attendanceLookbackYears),
+    );
+
+    return this.http.get<StudentMeetingStatsDto>(
+      `${this.apiUrl}/${studentId}/meeting-stats`,
+      { params },
+    );
   }
 
   // Find students by stageId or mode

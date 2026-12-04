@@ -414,15 +414,22 @@ export class ScheduledMeetingsComponent implements OnInit, OnDestroy {
       .deleteMeeting(meeting.id)
       .subscribe({
         next: () => {
-          this.meetings = this.meetings.filter(
-            (item) => item.id !== meeting.id
-          )
+          this.meetings = this.meetings.map((item) => {
+            if (item.id !== meeting.id) {
+              return item
+            }
+
+            return {
+              ...item,
+              status: 'CANCELLED',
+            }
+          })
 
           this.applyFilters()
           this.closeDeleteModal()
 
           this.showModalMessage(
-            'La clase fue eliminada correctamente.',
+            'La clase fue cancelada correctamente.',
             false,
             false,
             true

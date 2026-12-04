@@ -117,3 +117,14 @@ export interface UpdateLinkDto {
   link?: string;
   password?: string;
 }
+
+export interface StudentMeetingStatsDto {
+  attendedTotal: number;
+  currentStreak: number;
+  bestStreak: number;
+  classesThisWeek: number;
+  recentWindowDays: number;
+  recentCancelled: number;
+  recentAbsent: number;
+  attendanceLookbackYears: number;
+}

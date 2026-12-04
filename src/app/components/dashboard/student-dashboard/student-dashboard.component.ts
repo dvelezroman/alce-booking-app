@@ -38,7 +38,10 @@ import {
   getVisibleModalAnnouncements,
   markModalAnnouncementSeen,
 } from '../../../shared/utils/announcement-display.util';
-import { StudentClassification } from '../../../services/dtos/student.dto';
+import {
+  StudentClassification,
+  StudentMeetingStatsDto,
+} from '../../../services/dtos/student.dto';
 import { AnnouncementService } from '../../../services/announcement.service';
 import { MeetingDTO, MeetingStatusEnum } from '../../../services/dtos/booking.dto';
 import { BookingService } from '../../../services/booking.service';
@@ -136,6 +139,7 @@ export class StudentDashboardComponent implements OnInit, OnChanges, OnDestroy {
   hasLiveClasses = false;
   suspensionInfo: SuspensionInfo | null = null;
   meetings: MeetingDTO[] = [];
+  meetingStats: StudentMeetingStatsDto | null = null;
   isLoadingMeetings = false;
   selectedMeeting: MeetingDTO | null = null;
   isMeetingDetailModalActive = false;
@@ -235,12 +239,6 @@ export class StudentDashboardComponent implements OnInit, OnChanges, OnDestroy {
     const toDate = new Date(today);
     toDate.setDate(today.getDate() + 15);
 
-    const attendanceFrom = new Date(today);
-    attendanceFrom.setFullYear(
-      today.getFullYear() -
-        StudentDashboardComponent.ATTENDANCE_LOOKBACK_YEARS
-    );
-
     const recentFrom = new Date(today);
     recentFrom.setDate(today.getDate() - 30);
 
@@ -252,26 +250,23 @@ export class StudentDashboardComponent implements OnInit, OnChanges, OnDestroy {
         assigned: undefined,
         status: MeetingStatusEnum.ACTIVE,
       }),
-      attendedHistory: this.bookingService.searchMeetings({
-        studentId,
-        from: this.formatDateForMeetingsRequest(attendanceFrom),
-        to: this.formatDateForMeetingsRequest(today),
-        assigned: undefined,
-        present: 'true',
-      }),
       recentActivity: this.bookingService.searchMeetings({
         studentId,
         from: this.formatDateForMeetingsRequest(recentFrom),
         to: this.formatDateForMeetingsRequest(toDate),
         assigned: undefined,
       }),
+      meetingStats: this.studentsService.getMeetingStats(
+        studentId,
+        StudentDashboardComponent.ATTENDANCE_LOOKBACK_YEARS,
+      ),
     }).subscribe({
-      next: ({ scheduleWindow, attendedHistory, recentActivity }) => {
+      next: ({ scheduleWindow, recentActivity, meetingStats }) => {
         this.meetings = this.mergeMeetingsById(
           scheduleWindow,
-          attendedHistory,
           recentActivity,
         );
+        this.meetingStats = meetingStats;
         this.isLoadingMeetings = false;
       },
       error: (error) => {
@@ -281,6 +276,7 @@ export class StudentDashboardComponent implements OnInit, OnChanges, OnDestroy {
         );
 
         this.meetings = [];
+        this.meetingStats = null;
         this.isLoadingMeetings = false;
       },
     });
@@ -375,6 +371,7 @@ export class StudentDashboardComponent implements OnInit, OnChanges, OnDestroy {
       this.loadMeetings(studentId);
     } else {
       this.meetings = [];
+      this.meetingStats = null;
       this.platformAssessments = [];
       this.pendingPlatformAssessmentsCount = 0;
       this.pendingAssessmentsCount = 0;

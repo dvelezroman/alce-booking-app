@@ -10,6 +10,7 @@ import {
 
 import {
   Stage,
+  StudentMeetingStatsDto,
 } from '../../../../services/dtos/student.dto';
 
 import {
@@ -50,6 +51,7 @@ import {
 export class StudentProgressCardComponent {
 
   @Input() meetings: MeetingDTO[] = [];
+  @Input() meetingStats: StudentMeetingStatsDto | null = null;
   @Input() isLoading = false;
   @Input() stage: Stage | null = null;
 
@@ -477,6 +479,10 @@ export class StudentProgressCardComponent {
   readonly classMetricHelp = STUDENT_CLASS_METRIC_HELP;
 
   get totalClasses(): number {
+    if (this.meetingStats) {
+      return this.meetingStats.attendedTotal;
+    }
+
     return this.meetings.filter(
       (meeting) =>
         meeting.present === true
@@ -484,10 +490,24 @@ export class StudentProgressCardComponent {
   }
 
   get classesThisWeek(): number {
+    if (this.meetingStats) {
+      return this.meetingStats.classesThisWeek;
+    }
+
     return countAttendedDaysThisWeek(this.meetings);
   }
 
   get recentActivitySummary(): string {
+    if (this.meetingStats) {
+      return (
+        `Últimos ${this.meetingStats.recentWindowDays} días: ` +
+        `${this.meetingStats.recentAbsent} no asistida` +
+        `${this.meetingStats.recentAbsent === 1 ? '' : 's'} · ` +
+        `${this.meetingStats.recentCancelled} cancelada` +
+        `${this.meetingStats.recentCancelled === 1 ? '' : 's'}`
+      );
+    }
+
     const summary = summarizeRecentStudentActivity(
       this.meetings,
     );
@@ -502,6 +522,13 @@ export class StudentProgressCardComponent {
   }
 
   get showRecentActivitySummary(): boolean {
+    if (this.meetingStats) {
+      return (
+        this.meetingStats.recentAbsent > 0 ||
+        this.meetingStats.recentCancelled > 0
+      );
+    }
+
     const summary = summarizeRecentStudentActivity(
       this.meetings,
     );
@@ -569,10 +596,18 @@ export class StudentProgressCardComponent {
   ========================= */
 
   get studyStreak(): number {
+    if (this.meetingStats) {
+      return this.meetingStats.currentStreak;
+    }
+
     return computeCurrentStudyStreak(this.meetings);
   }
 
   get bestStreak(): number {
+    if (this.meetingStats) {
+      return this.meetingStats.bestStreak;
+    }
+
     return computeBestStudyStreak(this.meetings);
   }
 
