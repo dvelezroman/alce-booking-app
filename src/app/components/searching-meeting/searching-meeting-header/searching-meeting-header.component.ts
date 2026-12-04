@@ -19,6 +19,9 @@ export class SearchingMeetingHeaderComponent {
   @Output()
   assignRequested = new EventEmitter<void>();
 
+  @Output()
+  createMeetingRequested = new EventEmitter<void>();
+
   get hasSelection(): boolean {
     return this.selectedCount > 0;
   }
@@ -29,5 +32,9 @@ export class SearchingMeetingHeaderComponent {
     }
 
     this.assignRequested.emit();
+  }
+
+  onCreateMeetingRequested(): void {
+    this.createMeetingRequested.emit();
   }
 }

@@ -75,6 +75,26 @@ export interface CreateMeetingDto {
   createdByInstructor?: boolean;
 }
 
+export interface AdminCreateMeetingsDto {
+  studentIds: number[];
+  date: string;
+  hour: number;
+  localdate?: string;
+  localhour?: number;
+  mode: Mode;
+  instructorId?: number;
+}
+
+export interface AdminBookMeetingErrorDto {
+  studentId: number;
+  message: string;
+}
+
+export interface AdminBookMeetingsResultDto {
+  created: MeetingDTO[];
+  errors: AdminBookMeetingErrorDto[];
+}
+
 export class FilterMeetingsDto {
   date?: string;
   hour?: string;

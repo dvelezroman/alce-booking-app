@@ -3,6 +3,8 @@ import {HttpClient, HttpParams} from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
+  AdminBookMeetingsResultDto,
+  AdminCreateMeetingsDto,
   CreateMeetingDto,
   FilterInstructorMeetingDto,
   FilterMeetingsDto,
@@ -22,6 +24,15 @@ export class BookingService {
   bookMeeting(bookingData: CreateMeetingDto
   ): Observable<any> {
     return this.http.post(`${this.apiUrl}/book`, bookingData)
+  }
+
+  bookMeetingsAsAdmin(
+    bookingData: AdminCreateMeetingsDto,
+  ): Observable<AdminBookMeetingsResultDto> {
+    return this.http.post<AdminBookMeetingsResultDto>(
+      `${this.apiUrl}/book-admin`,
+      bookingData,
+    );
   }
 
   searchMeetings(filterParams: FilterMeetingsDto): Observable<MeetingDTO[]> {

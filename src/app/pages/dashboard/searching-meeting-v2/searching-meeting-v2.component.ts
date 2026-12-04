@@ -11,6 +11,7 @@ import {
 
 import { BookingService } from '../../../services/booking.service';
 import {
+  AdminBookMeetingsResultDto,
   MeetingDTO,
   FilterMeetingsDto,
   UpdateMeetingLinkDto,
@@ -27,6 +28,7 @@ import { SearchingMeetingFiltersComponent } from '../../../components/searching-
 import { SearchingMeetingTableComponent } from '../../../components/searching-meeting/searching-meeting-table/searching-meeting-table.component';
 import { SearchingMeetingSelectionSummaryComponent } from '../../../components/searching-meeting/searching-meeting-selection-summary/searching-meeting-selection-summary.component';
 import { SearchingMeetingAssignmentFormComponent } from '../../../components/searching-meeting/searching-meeting-assignment-form/searching-meeting-assignment-form.component';
+import { AdminCreateMeetingModalComponent } from '../../../components/admin/admin-create-meeting/admin-create-meeting-modal.component';
 
 @Component({
   selector: 'app-searching-meeting-v2',
@@ -41,6 +43,7 @@ import { SearchingMeetingAssignmentFormComponent } from '../../../components/sea
     SearchingMeetingTableComponent,
     SearchingMeetingSelectionSummaryComponent,
     SearchingMeetingAssignmentFormComponent,
+    AdminCreateMeetingModalComponent,
   ],
   templateUrl: './searching-meeting-v2.component.html',
   styleUrl: './searching-meeting-v2.component.scss',
@@ -48,6 +51,7 @@ import { SearchingMeetingAssignmentFormComponent } from '../../../components/sea
 export class SearchingMeetingV2Component implements OnInit {
 
   isModalOpen = false;
+  isCreateMeetingModalOpen = false;
   link: string = '';
 
   availableHours: number[] = [];
@@ -187,6 +191,62 @@ export class SearchingMeetingV2Component implements OnInit {
 
   closeModal(): void {
     this.isModalOpen = false;
+  }
+
+  openCreateMeetingModal(): void {
+    this.isCreateMeetingModalOpen = true;
+  }
+
+  closeCreateMeetingModal(): void {
+    this.isCreateMeetingModalOpen = false;
+  }
+
+  onAdminMeetingsCreated(result: AdminBookMeetingsResultDto): void {
+    this.isCreateMeetingModalOpen = false;
+
+    const createdCount = result.created?.length ?? 0;
+    const errorCount = result.errors?.length ?? 0;
+
+    if (createdCount === 0 && errorCount === 0) {
+      this.showModalMessage(
+        'No se crearon clases.',
+        true,
+      );
+      return;
+    }
+
+    if (errorCount === 0) {
+      this.showModalMessage(
+        createdCount === 1
+          ? 'Se agendó 1 clase correctamente.'
+          : `Se agendaron ${createdCount} clases correctamente.`,
+        false,
+        false,
+        true,
+      );
+      this.fetchMeetings();
+      return;
+    }
+
+    const errorDetails = result.errors
+      .map((error) => `Estudiante ${error.studentId}: ${error.message}`)
+      .join('\n');
+
+    if (createdCount > 0) {
+      this.showModalMessage(
+        `Se agendaron ${createdCount} clase(s). ${errorCount} no se pudieron crear:\n${errorDetails}`,
+        false,
+        true,
+        false,
+      );
+      this.fetchMeetings();
+      return;
+    }
+
+    this.showModalMessage(
+      `No se pudo agendar ninguna clase:\n${errorDetails}`,
+      true,
+    );
   }
 
   onFilterChange(): void {

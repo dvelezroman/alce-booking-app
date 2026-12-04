@@ -1,0 +1,486 @@
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: block;
+}
+
+.admin-create-meeting-modal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.admin-create-meeting-modal__overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.32);
+  backdrop-filter: blur(5px);
+}
+
+.admin-create-meeting-modal__dialog {
+  position: relative;
+  z-index: 2;
+  width: min(980px, 96vw);
+  max-height: 92dvh;
+  padding: 1.35rem 1.5rem 1.25rem;
+  overflow-y: auto;
+  border: 1px solid #e1e4ec;
+  border-radius: 1.15rem;
+  background: #ffffff;
+  box-shadow: 0 24px 70px rgba(17, 24, 39, 0.18);
+}
+
+.admin-create-meeting-modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.admin-create-meeting-modal__header-main {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.admin-create-meeting-modal__header-icon {
+  width: 3rem;
+  height: 3rem;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.8rem;
+  background: linear-gradient(135deg, #eeebff 0%, #e3deff 100%);
+  color: #493de3;
+}
+
+.admin-create-meeting-modal__title {
+  margin: 0;
+  color: #111735;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.admin-create-meeting-modal__subtitle {
+  margin: 0.22rem 0 0;
+  color: #667085;
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.admin-create-meeting-modal__close {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: #667085;
+  cursor: pointer;
+}
+
+.admin-create-meeting-modal__close:hover {
+  background: #f2f3f7;
+  color: #30384d;
+}
+
+.admin-create-meeting-modal__summary {
+  width: 100%;
+  min-height: 4.6rem;
+  padding: 0.85rem 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  border: 1px solid #e0e3f4;
+  border-radius: 0.7rem;
+  background: linear-gradient(135deg, #fbfbff 0%, #f7f6ff 100%);
+  margin-bottom: 1rem;
+}
+
+.admin-create-meeting-modal__summary-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.admin-create-meeting-modal__summary-icon {
+  width: 2.35rem;
+  height: 2.35rem;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #efedff;
+  color: #4d42e4;
+}
+
+.admin-create-meeting-modal__summary-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.admin-create-meeting-modal__summary-label {
+  color: #697188;
+  font-size: 0.67rem;
+  font-weight: 600;
+}
+
+.admin-create-meeting-modal__summary-value {
+  color: #151d46;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.admin-create-meeting-modal__summary-divider {
+  width: 1px;
+  height: 2.7rem;
+  background: #dadcf0;
+}
+
+.admin-create-meeting-modal__content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.admin-create-meeting-modal__section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.admin-create-meeting-modal__section-title {
+  margin: 0;
+  color: #1d2438;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.admin-create-meeting-modal__student-search {
+  position: relative;
+}
+
+.admin-create-meeting-modal__search-icon {
+  position: absolute;
+  top: 50%;
+  left: 0.85rem;
+  transform: translateY(-50%);
+  color: #8b93a7;
+  pointer-events: none;
+}
+
+.admin-create-meeting-modal__search-input {
+  width: 100%;
+  height: 2.75rem;
+  padding: 0 1rem 0 2.6rem;
+  border: 1px solid #d8dce8;
+  border-radius: 0.7rem;
+  background: #fff;
+  color: #1d2438;
+  font-size: 0.9rem;
+}
+
+.admin-create-meeting-modal__students-dropdown {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 0;
+  right: 0;
+  z-index: 5;
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid #e1e4ec;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 12px 30px rgba(17, 24, 39, 0.12);
+}
+
+.admin-create-meeting-modal__student-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-create-meeting-modal__student-option:hover {
+  background: #f6f7fb;
+}
+
+.admin-create-meeting-modal__student-avatar,
+.admin-create-meeting-modal__chip-avatar {
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #ece9ff;
+  color: #493de3;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.admin-create-meeting-modal__student-information {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.admin-create-meeting-modal__student-information strong {
+  color: #151d46;
+  font-size: 0.86rem;
+}
+
+.admin-create-meeting-modal__student-information span,
+.admin-create-meeting-modal__chip-text small {
+  color: #697188;
+  font-size: 0.72rem;
+}
+
+.admin-create-meeting-modal__student-empty {
+  padding: 0.9rem;
+  color: #697188;
+  font-size: 0.82rem;
+}
+
+.admin-create-meeting-modal__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.admin-create-meeting-modal__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  max-width: 100%;
+  padding: 0.45rem 0.55rem 0.45rem 0.45rem;
+  border: 1px solid #dddff0;
+  border-radius: 999px;
+  background: #f8f8ff;
+}
+
+.admin-create-meeting-modal__chip-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.admin-create-meeting-modal__chip-text strong {
+  color: #1d2438;
+  font-size: 0.78rem;
+  line-height: 1.2;
+}
+
+.admin-create-meeting-modal__chip-remove {
+  width: 1.4rem;
+  height: 1.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: #eceff5;
+  color: #4b5568;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.admin-create-meeting-modal__date-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  color: #667085;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.admin-create-meeting-modal__date-field input {
+  width: min(260px, 100%);
+  height: 2.6rem;
+  padding: 0 0.8rem;
+  border: 1px solid #d8dce8;
+  border-radius: 0.65rem;
+  color: #1d2438;
+  font-size: 0.9rem;
+}
+
+.admin-create-meeting-modal__hours-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 0.55rem;
+}
+
+.admin-create-meeting-modal__hour-button,
+.admin-create-meeting-modal__mode-option {
+  border: 1px solid #d8dce8;
+  border-radius: 0.7rem;
+  background: #fff;
+  color: #1d2438;
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.admin-create-meeting-modal__hour-button {
+  height: 2.55rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.admin-create-meeting-modal__hour-button--selected,
+.admin-create-meeting-modal__mode-option--selected {
+  border-color: #493de3;
+  background: #efedff;
+  color: #493de3;
+}
+
+.admin-create-meeting-modal__no-hours,
+.admin-create-meeting-modal__helper {
+  color: #697188;
+  font-size: 0.78rem;
+}
+
+.admin-create-meeting-modal__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.admin-create-meeting-modal__mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.admin-create-meeting-modal__mode-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  padding: 0.85rem 0.9rem;
+  text-align: left;
+}
+
+.admin-create-meeting-modal__mode-option strong {
+  font-size: 0.88rem;
+}
+
+.admin-create-meeting-modal__mode-option small {
+  color: #697188;
+  font-size: 0.72rem;
+}
+
+.admin-create-meeting-modal__instructor-select {
+  width: 100%;
+  height: 2.7rem;
+  padding: 0 0.85rem;
+  border: 1px solid #d8dce8;
+  border-radius: 0.7rem;
+  background: #fff;
+  color: #1d2438;
+  font-size: 0.88rem;
+}
+
+.admin-create-meeting-modal__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid #eceef4;
+}
+
+.admin-create-meeting-modal__cancel-button,
+.admin-create-meeting-modal__create-button {
+  height: 2.7rem;
+  padding: 0 1.1rem;
+  border-radius: 0.7rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-create-meeting-modal__cancel-button {
+  border: 1px solid #d8dce8;
+  background: #fff;
+  color: #374151;
+}
+
+.admin-create-meeting-modal__create-button {
+  border: 0;
+  background: #493de3;
+  color: #fff;
+}
+
+.admin-create-meeting-modal__create-button:disabled,
+.admin-create-meeting-modal__cancel-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.admin-create-meeting-modal__toast {
+  position: sticky;
+  bottom: 0.25rem;
+  margin-top: 0.9rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.7rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.admin-create-meeting-modal__toast--error {
+  background: #fff1f2;
+  color: #be123c;
+  border: 1px solid #fecdd3;
+}
+
+.admin-create-meeting-modal__toast--success {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+
+@media (max-width: 760px) {
+  .admin-create-meeting-modal__summary,
+  .admin-create-meeting-modal__row,
+  .admin-create-meeting-modal__mode-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-create-meeting-modal__summary-divider {
+    display: none;
+  }
+
+  .admin-create-meeting-modal__footer {
+    flex-direction: column-reverse;
+  }
+
+  .admin-create-meeting-modal__cancel-button,
+  .admin-create-meeting-modal__create-button {
+    width: 100%;
+  }
+}

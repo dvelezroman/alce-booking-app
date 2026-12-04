@@ -7,6 +7,7 @@
     <app-searching-meeting-header
       [selectedCount]="totalSelectedMeetings"
       (assignRequested)="openModal()"
+      (createMeetingRequested)="openCreateMeetingModal()"
     ></app-searching-meeting-header>
 
     <!-- =========================
@@ -269,5 +270,12 @@
     (confirmAction)="modalConfig.confirm && modalConfig.confirm()"
     (close)="modalConfig.close()"
   />
+
+  <app-admin-create-meeting-modal
+    *ngIf="isCreateMeetingModalOpen"
+    [instructors]="instructorList"
+    (meetingsCreated)="onAdminMeetingsCreated($event)"
+    (close)="closeCreateMeetingModal()"
+  ></app-admin-create-meeting-modal>
 
 </div>

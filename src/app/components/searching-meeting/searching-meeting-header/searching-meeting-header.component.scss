@@ -62,7 +62,8 @@
    ACTION
 ========================= */
 
-.searching-meeting-header__action {
+.searching-meeting-header__action,
+.searching-meeting-header__create-button {
   min-width: 16.5rem;
   height: 2.7rem;
 
@@ -108,18 +109,25 @@
     opacity 150ms ease;
 }
 
-.searching-meeting-header__action:hover:not(:disabled) {
+.searching-meeting-header__create-button {
+  min-width: 10.5rem;
+}
+
+.searching-meeting-header__action:hover:not(:disabled),
+.searching-meeting-header__create-button:hover:not(:disabled) {
   filter: brightness(1.04);
 
   box-shadow:
     0 7px 15px rgba(99, 55, 239, .19);
 }
 
-.searching-meeting-header__action:active:not(:disabled) {
+.searching-meeting-header__action:active:not(:disabled),
+.searching-meeting-header__create-button:active:not(:disabled) {
   transform: scale(.98);
 }
 
-.searching-meeting-header__action:disabled {
+.searching-meeting-header__action:disabled,
+.searching-meeting-header__create-button:disabled {
   background:
     linear-gradient(
       135deg,
@@ -166,10 +174,15 @@
     font-size: .7rem;
   }
 
-  .searching-meeting-header__action {
+  .searching-meeting-header__action,
+  .searching-meeting-header__create-button {
     min-width: 14rem;
 
     font-size: .66rem;
+  }
+
+  .searching-meeting-header__create-button {
+    min-width: 10rem;
   }
 
 }
@@ -204,7 +217,8 @@
     font-size: .63rem;
   }
 
-  .searching-meeting-header__action {
+  .searching-meeting-header__action,
+  .searching-meeting-header__create-button {
     width: 100%;
     min-width: 0;
     height: 2.5rem;
