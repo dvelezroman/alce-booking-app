@@ -35,7 +35,6 @@ import {
   getNextStreakMilestone,
   startOfDay,
   STUDENT_CLASS_METRIC_HELP,
-  summarizeRecentStudentActivity,
 } from '../../../../utils/student-study-streak.util';
 
 
@@ -495,45 +494,6 @@ export class StudentProgressCardComponent {
     }
 
     return countAttendedDaysThisWeek(this.meetings);
-  }
-
-  get recentActivitySummary(): string {
-    if (this.meetingStats) {
-      return (
-        `Últimos ${this.meetingStats.recentWindowDays} días: ` +
-        `${this.meetingStats.recentAbsent} no asistida` +
-        `${this.meetingStats.recentAbsent === 1 ? '' : 's'} · ` +
-        `${this.meetingStats.recentCancelled} cancelada` +
-        `${this.meetingStats.recentCancelled === 1 ? '' : 's'}`
-      );
-    }
-
-    const summary = summarizeRecentStudentActivity(
-      this.meetings,
-    );
-
-    return (
-      `Últimos ${summary.windowDays} días: ` +
-      `${summary.absent} no asistida` +
-      `${summary.absent === 1 ? '' : 's'} · ` +
-      `${summary.cancelled} cancelada` +
-      `${summary.cancelled === 1 ? '' : 's'}`
-    );
-  }
-
-  get showRecentActivitySummary(): boolean {
-    if (this.meetingStats) {
-      return (
-        this.meetingStats.recentAbsent > 0 ||
-        this.meetingStats.recentCancelled > 0
-      );
-    }
-
-    const summary = summarizeRecentStudentActivity(
-      this.meetings,
-    );
-
-    return summary.absent > 0 || summary.cancelled > 0;
   }
 
 
