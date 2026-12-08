@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, Output, ViewChild, ElementRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MeetingDTO } from '../../services/dtos/booking.dto';
+import { isMeetingInstructorAssigned } from '../../utils/student-study-streak.util';
 
 @Component({
   selector: 'app-meeting-schedule',
@@ -78,11 +79,7 @@ export class MeetingScheduleComponent {
   }
 
   canDeleteMeeting(meeting: MeetingDTO): boolean {
-    const utcNow = new Date();
-    const ecuadorNow = new Date(utcNow.getTime() - 5 * 60 * 60 * 1000);
-    const meetingDate = new Date(meeting.localdate);
-
-    return !(meeting.linkOpened || meeting.markAssistanceById || ecuadorNow > meetingDate);
+    return !isMeetingInstructorAssigned(meeting);
   }
 
   handleOpenDetail(meeting: MeetingDTO, index: number) {

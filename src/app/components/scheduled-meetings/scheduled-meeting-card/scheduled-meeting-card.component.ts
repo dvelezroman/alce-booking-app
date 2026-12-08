@@ -7,6 +7,7 @@ import {
   Output,
 } from '@angular/core'
 import { MeetingDTO } from '../../../services/dtos/booking.dto'
+import { isMeetingInstructorAssigned } from '../../../utils/student-study-streak.util'
 
 
 @Component({
@@ -497,15 +498,7 @@ export class ScheduledMeetingCardComponent {
   }
 
   get canDeleteMeeting(): boolean {
-    const hasInstructor =
-      Boolean(this.meeting?.instructor)
-
-    return (
-      !hasInstructor &&
-      this.isUpcomingMeeting &&
-      !this.meeting?.linkOpened &&
-      !this.meeting?.markAssistanceById
-    )
+    return !isMeetingInstructorAssigned(this.meeting)
   }
 
   onDeleteMeeting(event: Event): void {

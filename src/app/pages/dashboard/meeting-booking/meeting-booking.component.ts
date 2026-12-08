@@ -33,6 +33,7 @@ import {
   isStudentSchedulingBlockedForAgenda,
 } from '../../../utils/scheduling-block-reason.util';
 import { getHttpErrorMessage } from '../../../shared/utils/http-error-message.util';
+import { isMeetingInstructorAssigned } from '../../../utils/student-study-streak.util';
 import { selectUserData } from '../../../store/user.selector';
 import { NotificationService } from '../../../services/notification.service';
 import { StageProgressDto, StageProgressList } from '../../../services/dtos/stage-progress.dto';
@@ -957,19 +958,7 @@ export class MeetingBookingComponent implements OnInit, AfterViewInit {
 
 
   canDeleteMeeting(meeting: MeetingDTO): boolean {
-    const utcNow = new Date();
-    const ecuadorNow = new Date(utcNow.getTime() - 5 * 60 * 60 * 1000); // subtract 5 hours
-    const meetingDate = new Date(meeting.localdate); // assuming ISO string or Date
-
-    if (
-      meeting.linkOpened ||
-      meeting.markAssistanceById ||
-      ecuadorNow > meetingDate
-    ) {
-      return false;
-    }
-
-    return true;
+    return !isMeetingInstructorAssigned(meeting);
   }
 
   openInfoModal(): void {

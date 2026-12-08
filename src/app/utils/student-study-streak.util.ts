@@ -388,6 +388,22 @@ export function isMeetingCancelled(meeting: MeetingDTO): boolean {
   return isCancelledStatus(meeting.status);
 }
 
+export function isMeetingInstructorAssigned(
+  meeting: MeetingDTO | null | undefined,
+): boolean {
+  if (!meeting) {
+    return false;
+  }
+
+  const instructorId = Number(meeting.instructorId);
+  if (Number.isFinite(instructorId) && instructorId > 0) {
+    return true;
+  }
+
+  const nestedInstructorId = Number(meeting.instructor?.id);
+  return Number.isFinite(nestedInstructorId) && nestedInstructorId > 0;
+}
+
 export function isMeetingStudentAbsent(
   meeting: MeetingDTO,
   now: Date = new Date(),
