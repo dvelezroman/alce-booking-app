@@ -5,16 +5,13 @@ import {
   Input,
 } from '@angular/core'
 import { MeetingDTO } from '../../../services/dtos/booking.dto'
-import {
-  isMeetingCancelled,
-  isMeetingStudentAbsent,
-} from '../../../utils/student-study-streak.util'
+import { isMeetingCancelled } from '../../../utils/student-study-streak.util'
 
 interface SummaryItem {
   label: string
   value: number
   icon: string
-  variant: 'upcoming' | 'completed' | 'absent' | 'cancelled' | 'total'
+  variant: 'upcoming' | 'completed'
   hint?: string
 }
 
@@ -48,48 +45,12 @@ export class ScheduledMeetingsSummaryComponent {
         variant: 'completed',
         hint: 'Con asistencia confirmada por tu instructor.',
       },
-      {
-        label: 'No asistidas',
-        value: this.absentMeetings,
-        icon: 'person_off',
-        variant: 'absent',
-        hint: 'Clase pasada sin asistencia registrada.',
-      },
-      {
-        label: 'Canceladas',
-        value: this.cancelledMeetings,
-        icon: 'cancel',
-        variant: 'cancelled',
-        hint: 'Clases que cancelaste antes de tomarlas.',
-      },
-      {
-        label: 'Total de clases',
-        value: this.totalMeetings,
-        icon: 'calendar_month',
-        variant: 'total',
-      },
     ]
-  }
-
-  get totalMeetings(): number {
-    return this.meetings.length
   }
 
   get completedMeetings(): number {
     return this.meetings.filter((meeting) => {
       return meeting.present === true
-    }).length
-  }
-
-  get absentMeetings(): number {
-    return this.meetings.filter((meeting) => {
-      return isMeetingStudentAbsent(meeting)
-    }).length
-  }
-
-  get cancelledMeetings(): number {
-    return this.meetings.filter((meeting) => {
-      return isMeetingCancelled(meeting)
     }).length
   }
 
